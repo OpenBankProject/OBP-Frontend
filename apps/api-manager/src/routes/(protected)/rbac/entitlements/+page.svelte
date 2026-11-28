@@ -17,7 +17,7 @@
 -->
 <script lang="ts">
   import type { PageData } from "./$types";
-  import { Search, User, Building2, Globe, Trash2 } from "@lucide/svelte";
+  import { Search, Building2, Globe, Trash2 } from "@lucide/svelte";
   import MissingRoleAlert from "$lib/components/MissingRoleAlert.svelte";
   import { currentBank } from "$lib/stores/currentBank.svelte";
 
@@ -296,37 +296,37 @@
     </div>
 
     {#snippet entitlementCard(entitlement: Entitlement, color: string)}
-      <div class="entitlement-card" style="border-left-color: {color || 'transparent'}">
-        <div class="entitlement-header">
-          <div class="entitlement-role">
-            <h4 class="role-name">
-              <a href="/rbac/roles/{entitlement.role_name}" class="role-link">
-                {entitlement.role_name}
-              </a>
-              <a
-                href="/rbac/entitlements/{entitlement.entitlement_id}/delete"
-                class="delete-button"
-                title="Delete entitlement"
-              >
-                <Trash2 size={16} />
-              </a>
-            </h4>
-          </div>
+      <div class="entitlement-card" style="border-left-color: {color || 'transparent'}" data-testid="entitlement-{entitlement.entitlement_id}">
+        <!-- The entitlement on one line: who has which Role, where -->
+        <div class="entitlement-main">
+          <p class="entitlement-sentence ui-summary">
+            <span class="ui-highlight">{entitlement.username}</span>
+            {#if entitlement.user_id === userId}
+              <span class="you-badge">You</span>
+            {/if}
+            <span class="ui-muted">has</span>
+            <span class="ui-highlight break-all">{entitlement.role_name}</span>
+            {#if entitlement.bank_id}
+              <span class="ui-muted">at</span>
+              <span class="ui-highlight">{entitlement.bank_id}</span>
+            {/if}
+          </p>
+          <a
+            href="/rbac/entitlements/{entitlement.entitlement_id}/delete"
+            class="delete-button"
+            title="Delete entitlement"
+            aria-label="Delete entitlement"
+            data-testid="delete-{entitlement.entitlement_id}"
+          >
+            <Trash2 size={16} />
+          </a>
         </div>
 
-        <div class="entitlement-body">
-          <div class="entitlement-info">
-            <User size={16} class="info-icon" />
-            <div class="info-content">
-              <span class="info-label">User:</span>
-              <a href="/users/{entitlement.user_id}" class="user-link">
-                {entitlement.username}
-              </a>
-              {#if entitlement.user_id === userId}
-                <span class="you-badge">You</span>
-              {/if}
-            </div>
-          </div>
+        <!-- The details, small, underneath -->
+        <div class="entitlement-details ui-details">
+          <a href="/users/{entitlement.user_id}" class="ui-link" data-testid="user-link-{entitlement.entitlement_id}">User Details</a>
+          <a href="/rbac/roles/{entitlement.role_name}" class="ui-link" data-testid="role-link-{entitlement.entitlement_id}">Role Details</a>
+          <span>{entitlement.entitlement_id}</span>
         </div>
       </div>
     {/snippet}
@@ -589,7 +589,7 @@
     border: 1px solid var(--ui-border);
     border-left: 3px solid transparent;
     border-radius: 8px;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     transition: all 0.2s;
   }
 
@@ -598,44 +598,37 @@
     border-color: var(--ui-link);
   }
 
-  .entitlement-header {
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--ui-border);
+  .entitlement-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
 
-  .entitlement-role {
+  .entitlement-sentence {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .role-name {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ui-text);
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     margin: 0;
-    word-break: break-word;
+    min-width: 0;
   }
 
-  .role-link {
-    color: var(--ui-link);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .role-link:hover {
-    color: var(--ui-link-hover);
-    text-decoration: underline;
+  .you-badge {
+    align-self: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.4rem;
+    border-radius: 9999px;
+    background: var(--ui-tone-success-bg);
+    color: var(--ui-tone-success-text);
   }
 
   .delete-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     padding: 0.375rem;
     color: var(--ui-muted);
     border-radius: 0.25rem;
@@ -648,71 +641,12 @@
     background: var(--ui-tone-error-bg);
   }
 
-  .entitlement-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .entitlement-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .entitlement-info :global(.info-icon) {
-    margin-top: 0.125rem;
-    color: var(--ui-muted);
-    flex-shrink: 0;
-  }
-
-  .info-content {
+  .entitlement-details {
+    margin-top: 0.25rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-    align-items: baseline;
-    min-width: 0;
-  }
-
-  .info-label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ui-muted);
-    flex-shrink: 0;
-  }
-
-  .info-value {
-    font-size: 0.75rem;
-    color: var(--ui-text);
-    word-break: break-all;
-  }
-
-  .user-link {
-    color: var(--ui-link);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s;
-  }
-
-  .user-link:hover {
-    color: var(--ui-link-hover);
-    text-decoration: underline;
-  }
-
-  .you-badge {
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 0.1rem 0.4rem;
-    border-radius: 9999px;
-    background: var(--ui-tone-success-bg);
-    color: var(--ui-tone-success-text);
-    letter-spacing: 0.03em;
-  }
-
-  .info-detail {
-    font-size: 0.7rem;
-    color: var(--ui-muted);
-    font-family: monospace;
+    align-items: center;
+    gap: 0.25rem 1rem;
   }
 
   @media (max-width: 768px) {
