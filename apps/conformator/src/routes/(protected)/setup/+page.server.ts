@@ -18,8 +18,9 @@
 import { fail } from '@sveltejs/kit';
 import { runnerCentralScopes } from '@obp/shared/conformator';
 import { setupStatus } from '$lib/server/setupStatus';
-import { entitlementRequestsUrl, grantRoleUrl, platformAppsUrl } from '$lib/server/appDirectory';
+import { entitlementRequestsUrl, grantRoleUrl, groupMembershipRequestsUrl, platformAppsUrl } from '$lib/server/appDirectory';
 import { isStaffRole, requestStaffRole, staffAccess } from '$lib/server/staffAccess';
+import { askToJoin, setUpStaffGroups, staffGroups, staffGroupsStatus } from '$lib/server/staffGroups';
 import { centralSpace, runnerConsumerId } from '$lib/server/space';
 import { reportSigner } from '$lib/server/reports';
 import { messageOf } from '$lib/server/errors';
@@ -35,7 +36,7 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	const token = userToken(locals)!;
 	const username = locals.session.data.user?.username ?? '';
-	const [status, access] = await Promise.all([setupStatus(), staffAccess(token)]);
+	const [status, access, groups] = await Promise.all([setupStatus(), staffAccess(token), staffGroupsStatus(token)]);
 	const manager = status.apiManagerUrl;
 	const runner = runnerConsumerId();
 	const { signer, problem: signingProblem } = reportSigner();
@@ -52,7 +53,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 			...r,
 			grantUrl: manager && !r.held ? grantRoleUrl(manager, username, r.role_name, r.bank_id) : null
 		})),
-		entitlementRequestsUrl: manager ? entitlementRequestsUrl(manager) : null
+		entitlementRequestsUrl: manager ? entitlementRequestsUrl(manager) : null,
+		groups,
+		groupMembershipRequestsUrl: manager ? groupMembershipRequestsUrl(manager) : null
 	};
 };
 
@@ -67,5 +70,24 @@ export const actions: Actions = {
 			return fail(400, { error: messageOf(err) });
 		}
 		return { requested: roleName };
+	},
+
+	/** Ask to join a staff Group, for an administrator to approve in the API Manager. */
+	join: async ({ locals, request }) => {
+		const form = await request.formData();
+		const groupId = String(form.get('group_id') ?? '');
+		const groupName = String(form.get('group_name') ?? '');
+		if (!staffGroups().some((g) => g.group_name === groupName)) return fail(400, { error: `${groupName} is not a staff Group.` });
+		try {
+			await askToJoin(groupId, String(form.get('reason') ?? ''), userToken(locals)!);
+		} catch (err) {
+			return fail(400, { error: messageOf(err) });
+		}
+		return { joinRequested: groupName };
+	},
+
+	/** Create the staff Groups, or bring their Roles in line with Conformator's lists. */
+	groups: async ({ locals }) => {
+		return { groupSteps: await setUpStaffGroups(userToken(locals)!) };
 	}
 };

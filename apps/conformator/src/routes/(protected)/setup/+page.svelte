@@ -124,43 +124,91 @@
 	<h2 class="h4">5. Your staff Roles</h2>
 	{#if form?.error}<p class="mt-2 ui-tone-error rounded p-3" role="alert">{form.error}</p>{/if}
 	{#if form?.requested}<p class="mt-2 ui-tone-success rounded p-3" role="status">Your request for {form.requested} is waiting for an administrator.</p>{/if}
-	{#if missingRoles.length === 0}
-		<p class="mt-2">You hold every staff Role.</p>
-	{:else}
-		<p class="mt-2 max-w-3xl">
-			An administrator grants these to you in the API Manager: each link opens its Grant Role page with your username, the Role and the bank filled in.
-			Or ask for a Role here, and an administrator accepts the request{#if data.entitlementRequestsUrl} on <a class="anchor" href={data.entitlementRequestsUrl}>the API Manager's requests page</a>{/if}.
-		</p>
-	{/if}
-	<table class="table mt-2">
-		<thead><tr><th>Role</th><th>Where</th><th>Needed for</th><th>Held</th></tr></thead>
+	{#if form?.joinRequested}<p class="mt-2 ui-tone-success rounded p-3" role="status">Your request to join {form.joinRequested} is waiting for an administrator.</p>{/if}
+	<p class="mt-2 max-w-3xl">
+		Staff get their Roles from two Groups. Conformator Staff holds the Roles for everyday work, at the central space. Conformator Administrators, in SYS, the system space, holds the system level Roles that administrators also need.
+		Ask to join a Group here, and an administrator approves the request{#if data.groupMembershipRequestsUrl} on <a class="anchor" href={data.groupMembershipRequestsUrl}>the API Manager's Group requests page</a>{/if}. You then get all of the Group's Roles at once.
+	</p>
+	<table class="table mt-2" data-testid="setup-groups">
+		<thead><tr><th>Group</th><th>Where</th><th>Roles</th><th>You</th></tr></thead>
 		<tbody>
-			{#each data.roles as role (role.role_name)}
-				<tr data-testid="setup-role-{role.role_name}">
-					<td><code>{role.role_name}</code></td>
-					<td>{#if role.bank_id}<code>{role.bank_id}</code>{:else}system level{/if}</td>
-					<td>{role.purpose}</td>
+			{#each data.groups as group (group.group_name)}
+				<tr data-testid="setup-group-{group.group_name}">
+					<td>{group.group_name}</td>
+					<td><code>{group.bank_id}</code></td>
+					<td>{group.roles.length}</td>
 					<td>
-						{#if role.held}
-							Yes
+						{#if group.held}
+							You hold all its Roles.
+						{:else if !group.set_up}
+							Not set up yet.
+						{:else if group.waiting}
+							Your request is waiting for an administrator.
 						{:else}
-							<div class="flex flex-wrap items-center gap-2">
-								{#if role.grantUrl}<a class="anchor text-sm" href={role.grantUrl} data-testid="setup-grant-role-{role.role_name}">Grant in the API Manager</a>{/if}
-								{#if role.requested}
-									<span class="text-sm">Requested</span>
-								{:else}
-									<form method="POST" action="?/request">
-										<input type="hidden" name="role_name" value={role.role_name} />
-										<button class="btn btn-sm preset-tonal">Ask for it</button>
-									</form>
-								{/if}
-							</div>
+							{#if group.rejected}<p class="text-sm">Your last request was rejected: {group.rejected}</p>{/if}
+							<form method="POST" action="?/join" class="flex flex-wrap items-center gap-2">
+								<input type="hidden" name="group_id" value={group.group_id} />
+								<input type="hidden" name="group_name" value={group.group_name} />
+								<input class="input w-64" name="reason" placeholder="Why you need it (optional)" aria-label="Why you need {group.group_name}" />
+								<button class="btn btn-sm preset-tonal">Ask to join</button>
+							</form>
 						{/if}
 					</td>
 				</tr>
 			{/each}
 		</tbody>
 	</table>
+	{#if data.groups.some((g) => !g.in_step)}
+		<div class="mt-3 ui-tone-warning rounded p-3 max-w-3xl" role="alert">
+			<p>
+				{#if data.groups.some((g) => !g.set_up)}Some staff Groups are not set up in OBP-API yet.{:else}Some staff Groups do not have Conformator's current Roles.{/if}
+				An administrator sets them up here. This needs the Roles to read, create and update Groups, and to add users to and remove users from them. Hold them at the central space for Conformator Staff, and at SYS for Conformator Administrators.
+			</p>
+			<form method="POST" action="?/groups" class="mt-2"><button class="btn btn-sm preset-filled">Set up the staff Groups</button></form>
+		</div>
+	{/if}
+	{#if form?.groupSteps}
+		<ul class="mt-2 list-disc pl-6" data-testid="setup-group-steps">
+			{#each form.groupSteps as s, i (i)}<li class={s.ok ? '' : 'ui-text-error'}>{s.step}: {s.ok ? 'done' : 'failed'}{s.detail ? `. ${s.detail}` : ''}</li>{/each}
+		</ul>
+	{/if}
+
+	<details class="mt-4" open={missingRoles.length > 0 && data.groups.some((g) => !g.set_up)}>
+		<summary class="cursor-pointer">Each staff Role{#if missingRoles.length === 0}: you hold them all{/if}</summary>
+		<p class="mt-2 max-w-3xl">
+			An administrator can also grant a Role on its own in the API Manager: each link opens its Grant Role page with your username, the Role and the bank filled in.
+			Or ask for a single Role here, and an administrator accepts the request{#if data.entitlementRequestsUrl} on <a class="anchor" href={data.entitlementRequestsUrl}>the API Manager's requests page</a>{/if}.
+		</p>
+		<table class="table mt-2">
+			<thead><tr><th>Role</th><th>Where</th><th>Needed for</th><th>Held</th></tr></thead>
+			<tbody>
+				{#each data.roles as role (role.role_name)}
+					<tr data-testid="setup-role-{role.role_name}">
+						<td><code>{role.role_name}</code></td>
+						<td>{#if role.bank_id}<code>{role.bank_id}</code>{:else}system level{/if}</td>
+						<td>{role.purpose}</td>
+						<td>
+							{#if role.held}
+								Yes
+							{:else}
+								<div class="flex flex-wrap items-center gap-2">
+									{#if role.grantUrl}<a class="anchor text-sm" href={role.grantUrl} data-testid="setup-grant-role-{role.role_name}">Grant in the API Manager</a>{/if}
+									{#if role.requested}
+										<span class="text-sm">Requested</span>
+									{:else}
+										<form method="POST" action="?/request">
+											<input type="hidden" name="role_name" value={role.role_name} />
+											<button class="btn btn-sm preset-tonal">Ask for it</button>
+										</form>
+									{/if}
+								</div>
+							{/if}
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</details>
 </section>
 
 <section id="entities" class="mt-8 scroll-mt-4" data-testid="setup-entities">

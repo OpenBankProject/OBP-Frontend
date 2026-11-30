@@ -78,3 +78,8 @@ export function grantRoleUrl(apiManager: string, username: string, roleName: str
 export function entitlementRequestsUrl(apiManager: string): string {
 	return `${apiManager}/rbac/entitlement-requests`;
 }
+
+/** The API Manager page where an administrator approves or rejects requests to join Groups. */
+export function groupMembershipRequestsUrl(apiManager: string): string {
+	return `${apiManager}/rbac/group-membership-requests`;
+}
