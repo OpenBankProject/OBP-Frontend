@@ -21,6 +21,7 @@ import { obp_requests } from "$lib/obp/requests";
 import { obpErrorResponse } from "$lib/obp/errors";
 import { SessionOAuthHelper } from "$lib/oauth/sessionHelper";
 import { createLogger } from '@obp/shared/utils';
+import { isAbacRuleLanguage } from "$lib/utils/abacRuleLanguage";
 
 const logger = createLogger("AbacRulesAPI");
 
@@ -41,7 +42,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
   try {
     const body = await request.json();
-    const { rule_name, rule_code, description, is_active, policy } = body;
+    const { rule_name, rule_code, rule_language, description, is_active, policy } = body;
 
     // Validate required fields
     if (!rule_name || typeof rule_name !== "string") {
@@ -62,6 +63,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       );
     }
 
+    if (!isAbacRuleLanguage(rule_language)) {
+      return json(
+        { message: "rule_language is required and must be cel or scala", code: 400 }, { status: 400 },
+      );
+    }
+
     logger.info("Creating ABAC rule");
     logger.info(`Rule Name: ${rule_name}`);
     logger.info(`Rule Code: ${rule_code}`);
@@ -70,6 +77,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const requestBody: any = {
       rule_name,
       rule_code,
+      rule_language,
       is_active: is_active !== undefined ? is_active : true,
     };
 

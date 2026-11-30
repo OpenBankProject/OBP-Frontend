@@ -34,6 +34,12 @@
     Loader2,
     RefreshCw,
   } from "@lucide/svelte";
+  import {
+    ABAC_RULE_CODE_PLACEHOLDERS,
+    ABAC_RULE_LANGUAGES,
+    schemaForLanguage,
+    type AbacRuleLanguage,
+  } from "$lib/utils/abacRuleLanguage";
 
   let { data }: { data: PageData } = $props();
 
@@ -43,6 +49,8 @@
   // Form states matching the actual API structure - pre-populated from loaded data
   let formRuleName = $state(data.rule?.rule_name || "");
   let formRuleCode = $state(data.rule?.rule_code || "");
+  // The language the rule is saved in; changing it here changes it when the rule is saved
+  let formRuleLanguage = $state<AbacRuleLanguage>(data.rule.rule_language);
   let formDescription = $state(data.rule?.description || "");
   let formPolicy = $state(data.rule?.policy || "");
   let formIsActive = $state(data.rule?.is_active ?? true);
@@ -59,237 +67,41 @@
   let copiedValidationError = $state(false);
   let copiedSchemaError = $state(false);
 
-  // Available objects and their fields for ABAC rules - fetched from OBP
-  let availableObjects = $state<any[]>([]);
-  let schemaExamples = $state<
-    Array<{
-      category?: string;
-      title: string;
-      code: string;
-      description?: string;
-    }>
-  >([]);
-  let schemaOperators = $state<string[]>([]);
-  let schemaNotes = $state<string[]>([]);
+  // The ABAC rule schema from OBP-API. The sidebar shows the part of it for the chosen language.
+  let ruleSchema = $state<any>(null);
   let schemaLoading = $state(true);
-  let schemaError = $state<string | null>(null);
+  let schemaFetchError = $state<string | null>(null);
 
-  // Fetch schema from OBP on mount
+  const languageSchema = $derived(
+    ruleSchema ? schemaForLanguage(ruleSchema, formRuleLanguage) : null,
+  );
+  const availableObjects = $derived(languageSchema?.objects ?? []);
+  const schemaExamples = $derived(languageSchema?.examples ?? []);
+  const schemaOperators = $derived(languageSchema?.operators ?? []);
+  const schemaNotes = $derived(languageSchema?.notes ?? []);
+  const schemaError = $derived(
+    schemaFetchError ??
+      (ruleSchema && !languageSchema
+        ? `This OBP-API does not describe ${formRuleLanguage === "cel" ? "CEL" : "Scala"} rules in its ABAC rule schema.`
+        : null),
+  );
+
   async function fetchSchema() {
     schemaLoading = true;
-    schemaError = null;
+    schemaFetchError = null;
     try {
       const response = await fetch("/proxy/obp/v6.0.0/management/abac-rules-schema");
       const schema = await response.json();
-
-      console.log("!!! SCHEMA FETCH RESPONSE !!!");
-      console.log("Response status:", response.status);
-      console.log("Response OK:", response.ok);
-      console.log("Full schema response:", schema);
-
       if (!response.ok) {
-        // DON'T FILTER - Show EVERYTHING from the error
-        console.error("!!! SCHEMA FETCH FAILED !!!");
-        console.error("Full error object:", schema);
-        console.error("Error message:", schema.errorMessage);
-        console.error("Error stack:", schema.errorStack);
-        console.error("Raw error:", schema.rawError);
-        console.error("Stringified:", schema.stringified);
-        console.error("Endpoint:", schema.endpoint);
-
-        // Create detailed error message with ALL information
-        const errorParts = [
-          `Status: ${response.status}`,
-          `Error: ${schema.error || schema.errorMessage || "Unknown"}`,
-          `API Manager Proxy: /proxy/obp/v6.0.0/management/abac-rules-schema`,
-          `OBP Endpoint: ${schema.endpoint || "/obp/v6.0.0/management/abac-rules-schema"}`,
-          `\n\nFull Details:\n${JSON.stringify(schema, null, 2)}`,
-        ];
-
-        throw new Error(errorParts.join("\n"));
+        throw new Error(
+          `Status: ${response.status}\nOBP Endpoint: /obp/v6.0.0/management/abac-rules-schema\n\n${JSON.stringify(schema, null, 2)}`,
+        );
       }
-
-      // Transform OBP schema to our format
-      // OBP returns: {parameters, object_types, examples, available_operators, notes}
-      console.log("!!! SCHEMA TRANSFORMATION !!!");
-      console.log("Schema has object_types?", !!schema.object_types);
-      console.log("Is object_types array?", Array.isArray(schema.object_types));
-      console.log("Number of object_types:", schema.object_types?.length);
-      console.log("Schema has parameters?", !!schema.parameters);
-      console.log("Number of parameters:", schema.parameters?.length);
-
-      if (schema.object_types && Array.isArray(schema.object_types)) {
-        console.log(
-          "First object_type sample:",
-          JSON.stringify(schema.object_types[0], null, 2),
-        );
-
-        // Create a map of object_types for lookup
-        const objectTypeMap = new Map();
-        schema.object_types.forEach((objType: any) => {
-          objectTypeMap.set(objType.name, objType);
-        });
-
-        // Helper function to extract base type from Option[] or List[] wrappers
-        const extractBaseType = (typeString: string): string => {
-          // Handle Option[Type] -> Type
-          const optionMatch = typeString.match(/^Option\[(.+)\]$/);
-          if (optionMatch) {
-            return optionMatch[1];
-          }
-          // Handle List[Type] -> Type
-          const listMatch = typeString.match(/^List\[(.+)\]$/);
-          if (listMatch) {
-            return listMatch[1];
-          }
-          // Return as-is if no wrapper
-          return typeString;
-        };
-
-        // Transform parameters into objects
-        const parameterObjects: any[] = [];
-        if (schema.parameters && Array.isArray(schema.parameters)) {
-          console.log("!!! PROCESSING PARAMETERS !!!");
-          console.log("Parameters count:", schema.parameters.length);
-          console.log(
-            "First parameter sample:",
-            JSON.stringify(schema.parameters[0], null, 2),
-          );
-
-          schema.parameters.forEach((param: any) => {
-            console.log(`Processing parameter: ${param.name}`);
-            console.log(`  - Type: ${param.type}`);
-            console.log(`  - Required: ${param.required}`);
-            console.log(`  - Description: ${param.description}`);
-
-            // Extract base type from Option[] or List[] wrappers
-            const baseType = extractBaseType(param.type);
-            console.log(`  - Base type: ${baseType}`);
-
-            // Get the referenced object type
-            const referencedType = objectTypeMap.get(baseType);
-
-            if (referencedType) {
-              const fields = (referencedType.properties || []).map(
-                (prop: any) => ({
-                  name: prop.name,
-                  type: prop.type,
-                  description: prop.description,
-                }),
-              );
-
-              // Determine type label
-              let typeLabel = param.type;
-              if (param.type.startsWith("Option[")) {
-                typeLabel += " (Optional)";
-              } else if (param.type.startsWith("List[")) {
-                typeLabel += " (List)";
-              }
-
-              parameterObjects.push({
-                name: param.name,
-                description: `${param.description} - Type: ${typeLabel}`,
-                fields: fields,
-                isParameter: true,
-                parameterType: param.type,
-                baseType: baseType,
-                required: param.required,
-                category: param.category,
-              });
-              console.log(
-                `  - Created parameter object with ${fields.length} fields`,
-              );
-            } else {
-              console.warn(
-                `  - Referenced type '${baseType}' not found in object_types for parameter '${param.name}' (original type: ${param.type})`,
-              );
-            }
-          });
-        }
-
-        // Transform object_types
-        const objectTypeObjects = schema.object_types.map((objType: any) => {
-          console.log(`Processing object type: ${objType.name}`);
-          console.log(`  - Has properties? ${!!objType.properties}`);
-          console.log(
-            `  - Properties count: ${objType.properties?.length || 0}`,
-          );
-
-          const fields = (objType.properties || []).map((prop: any) => ({
-            name: prop.name,
-            type: prop.type,
-            description: prop.description,
-          }));
-
-          console.log(`  - Transformed fields count: ${fields.length}`);
-
-          return {
-            name: objType.name,
-            description: objType.description,
-            fields: fields,
-            isParameter: false,
-          };
-        });
-
-        // Combine parameters and object types, with parameters first
-        availableObjects = [...parameterObjects, ...objectTypeObjects];
-
-        console.log("!!! TRANSFORMATION COMPLETE !!!");
-        console.log("Parameter objects count:", parameterObjects.length);
-        console.log("Object type objects count:", objectTypeObjects.length);
-        console.log("Total available objects count:", availableObjects.length);
-        console.log(
-          "Available object names:",
-          availableObjects.map((o) => o.name),
-        );
-        console.log(
-          "Full transformed objects:",
-          JSON.stringify(availableObjects, null, 2),
-        );
-
-        // Log additional schema information
-        if (schema.parameters) {
-          console.log("!!! PARAMETERS (raw) !!!");
-          console.log("Parameters:", schema.parameters);
-        }
-        if (schema.examples) {
-          console.log("!!! EXAMPLES !!!");
-          console.log("Examples:", schema.examples);
-        }
-        if (schema.available_operators) {
-          console.log("!!! AVAILABLE OPERATORS !!!");
-          console.log("Operators:", schema.available_operators);
-        }
-        if (schema.notes) {
-          console.log("!!! NOTES !!!");
-          console.log("Notes:", schema.notes);
-        }
-
-        // Store examples, operators, and notes for UI display
-        schemaExamples = schema.examples || [];
-        schemaOperators = schema.available_operators || [];
-        schemaNotes = schema.notes || [];
-      } else {
-        // No fallback - just log the error
-        console.error("Unexpected schema format:", schema);
-        console.error(
-          "Expected object_types array but got:",
-          typeof schema.object_types,
-        );
-        schemaError =
-          "Unexpected schema format received from API. Expected 'object_types' array.";
-      }
-      schemaLoading = false;
+      ruleSchema = schema;
     } catch (err) {
-      console.error("!!! EXCEPTION IN SCHEMA FETCH !!!");
-      console.error("Error type:", typeof err);
-      console.error("Error constructor:", err?.constructor?.name);
-      console.error("Error object:", err);
-      console.error("Error string:", String(err));
-
-      schemaError = String(err);
-      schemaLoading = false;
+      schemaFetchError = String(err);
     }
+    schemaLoading = false;
   }
 
   // Call fetchSchema on mount
@@ -309,7 +121,7 @@
   }
 
   // Debounced validation function
-  async function validateRuleCode(code: string) {
+  async function validateRuleCode(code: string, language: AbacRuleLanguage) {
     if (!code.trim()) {
       validationStatus = "idle";
       validationError = null;
@@ -324,7 +136,7 @@
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ rule_code: code }),
+        body: JSON.stringify({ rule_code: code, rule_language: language }),
       });
 
       const result = await response.json();
@@ -353,9 +165,12 @@
       clearTimeout(validationTimeout);
     }
 
-    if (formRuleCode.trim()) {
+    // Read both here, so a change of language validates the code again
+    const code = formRuleCode;
+    const language = formRuleLanguage;
+    if (code.trim()) {
       validationTimeout = setTimeout(() => {
-        validateRuleCode(formRuleCode);
+        validateRuleCode(code, language);
       }, 800); // 800ms debounce
     } else {
       validationStatus = "idle";
@@ -391,16 +206,14 @@
     }
   }
 
-  // Group examples by category for organized display
-  // schemaExamples now comes from the API with structure: { category, title, code, description }
-  const examplesByCategory = $derived(() => {
+  // Group the examples by the policy they are written for
+  const examplesByPolicy = $derived(() => {
     const grouped = new Map<string, typeof schemaExamples>();
     schemaExamples.forEach((example) => {
-      const category = example.category || "Other";
-      if (!grouped.has(category)) {
-        grouped.set(category, []);
+      if (!grouped.has(example.policy)) {
+        grouped.set(example.policy, []);
       }
-      grouped.get(category)!.push(example);
+      grouped.get(example.policy)!.push(example);
     });
     return grouped;
   });
@@ -437,6 +250,7 @@
       const requestBody: any = {
         rule_name: formRuleName,
         rule_code: formRuleCode,
+        rule_language: formRuleLanguage,
         is_active: formIsActive,
       };
 
@@ -541,7 +355,7 @@
             >
               <div class="flex items-start justify-between mb-2">
                 <p class="text-xs font-semibold ui-text-error">
-                  Schema Fetch Error - FULL UNFILTERED ERROR BELOW
+                  The ABAC rule schema could not be shown
                 </p>
                 <button
                   type="button"
@@ -575,9 +389,6 @@
                 >
                   Retry fetch schema
                 </button>
-                <p class="text-xs mt-2 ui-muted">
-                  Check browser console for additional error details
-                </p>
               </div>
             </div>
           {/if}
@@ -791,9 +602,11 @@
             <div class="text-sm ui-link">
               <p class="font-medium">About ABAC Rules</p>
               <p class="mt-1">
-                ABAC rules use code expressions to define access control logic.
-                You can reference user attributes, resource properties, and use
-                logical operators to create flexible authorization rules.
+                An ABAC rule is an expression that gives true (allow access) or
+                false (deny access). It can check the user's roles and
+                attributes, and the bank, account, transaction or customer of
+                the request. Scala rules work only where OBP-API allows Scala
+                code.
               </p>
             </div>
           </div>
@@ -820,6 +633,31 @@
                   A unique identifier for this rule
                 </p>
               </div>
+
+              <!-- Rule Language Field -->
+              <fieldset data-testid="abac-rule-language" data-state={formRuleLanguage}>
+                <legend class="mb-2 block text-sm font-medium ui-muted">
+                  Rule Language
+                </legend>
+                <div class="space-y-2">
+                  {#each ABAC_RULE_LANGUAGES as language}
+                    <label class="flex items-start gap-2">
+                      <input
+                        type="radio"
+                        name="rule_language"
+                        value={language.value}
+                        bind:group={formRuleLanguage}
+                        data-testid="abac-rule-language-{language.value}"
+                        class="mt-1"
+                      />
+                      <span>
+                        <span class="text-sm font-medium ui-text">{language.label}</span>
+                        <span class="block text-xs ui-muted">{language.hint}</span>
+                      </span>
+                    </label>
+                  {/each}
+                </div>
+              </fieldset>
 
               <!-- Rule Code Field -->
               <div>
@@ -851,10 +689,10 @@
                       <p
                         class="mb-3 text-xs font-medium ui-muted"
                       >
-                        Example Rule Codes (organized by category):
+                        Example {formRuleLanguage === "cel" ? "CEL" : "Scala"} rules, by policy:
                       </p>
                       <div class="space-y-3 max-h-96 overflow-y-auto">
-                        {#each [...examplesByCategory()] as [category, examples]}
+                        {#each [...examplesByPolicy()] as [category, examples]}
                           <div class="space-y-2">
                             <div
                               class="sticky top-0 px-2 py-1 rounded text-xs font-semibold ui-panel ui-muted"
@@ -911,7 +749,9 @@
                     required
                     rows="6"
                     spellcheck="false"
-                    placeholder="e.g., AuthenticatedUser.emailAddress.contains('admin')"
+                    name="rule_code"
+                    data-testid="abac-rule-code"
+                    placeholder={ABAC_RULE_CODE_PLACEHOLDERS[formRuleLanguage]}
                     class="w-full rounded-lg border {validationStatus ===
                     'invalid'
                       ? 'ui-tone-error'

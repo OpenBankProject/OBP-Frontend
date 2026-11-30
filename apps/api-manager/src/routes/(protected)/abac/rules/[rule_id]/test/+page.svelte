@@ -264,7 +264,7 @@
           <div
             class="text-xs font-medium mb-1 ui-muted"
           >
-            Rule Code
+            Rule Code ({data.rule?.rule_language === "cel" ? "CEL" : "Scala"})
           </div>
           <div
             class="code-block rounded border p-2 ui-card ui-border"

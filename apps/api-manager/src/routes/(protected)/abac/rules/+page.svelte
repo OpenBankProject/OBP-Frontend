@@ -190,6 +190,13 @@
                     {/if}
 
                     <div class="detail-item">
+                      <span class="detail-label">Language:</span>
+                      <span class="detail-value" data-testid="abac-rule-language-{rule.abac_rule_id}"
+                        >{rule.rule_language === "cel" ? "CEL" : "Scala"}</span
+                      >
+                    </div>
+
+                    <div class="detail-item">
                       <span class="detail-label">Policy:</span>
                       <span class="detail-value"
                         >{rule.policy || "(not set)"}</span

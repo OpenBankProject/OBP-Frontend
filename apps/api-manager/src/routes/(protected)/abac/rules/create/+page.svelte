@@ -17,7 +17,15 @@
 -->
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { onMount } from "svelte";
   import type { PageData } from "./$types";
+  import {
+    ABAC_RULE_CODE_PLACEHOLDERS,
+    ABAC_RULE_LANGUAGES,
+    DEFAULT_ABAC_RULE_LANGUAGE,
+    schemaForLanguage,
+    type AbacRuleLanguage,
+  } from "$lib/utils/abacRuleLanguage";
   import {
     extractErrorFromResponse,
     formatErrorForDisplay,
@@ -30,35 +38,29 @@
   // Form states matching the actual API structure
   let formRuleName = $state("");
   let formRuleCode = $state("");
+  let formRuleLanguage = $state<AbacRuleLanguage>(DEFAULT_ABAC_RULE_LANGUAGE);
   let formDescription = $state("");
   let formPolicy = $state("");
   let formIsActive = $state(true);
   let formError = $state("");
   let isSubmitting = $state(false);
 
-  // Example rule codes for guidance
-  const exampleRuleCodes = [
-    {
-      title: "Admin Only",
-      code: 'user.emailAddress.contains("admin")',
-      description: "Only allow users with admin in their email",
-    },
-    {
-      title: "Owner Access",
-      code: "user.user_id == account.owner_id",
-      description: "Only allow account owners to access",
-    },
-    {
-      title: "Role Based",
-      code: 'user.hasRole("CanAccessAllAccounts")',
-      description: "Check if user has specific role",
-    },
-    {
-      title: "Bank Restriction",
-      code: "user.bank_id == resource.bank_id",
-      description: "Restrict to same bank as resource",
-    },
-  ];
+  // The ABAC rule schema from OBP-API; its examples are shown for the chosen language
+  let ruleSchema = $state<any>(null);
+  let schemaError = $state("");
+
+  onMount(async () => {
+    const response = await fetch("/proxy/obp/v6.0.0/management/abac-rules-schema");
+    if (response.ok) {
+      ruleSchema = await response.json();
+    } else {
+      schemaError = "The examples could not be loaded from OBP-API.";
+    }
+  });
+
+  const exampleRuleCodes = $derived(
+    ruleSchema ? (schemaForLanguage(ruleSchema, formRuleLanguage)?.examples ?? []) : [],
+  );
 
   let showExamples = $state(false);
 
@@ -92,6 +94,7 @@
       const requestBody: any = {
         rule_name: formRuleName,
         rule_code: formRuleCode,
+        rule_language: formRuleLanguage,
         is_active: formIsActive,
       };
 
@@ -176,9 +179,11 @@
           <div class="text-sm ui-link">
             <p class="font-medium">About ABAC Rules</p>
             <p class="mt-1">
-              ABAC rules use code expressions to define access control logic.
-              You can reference user attributes, resource properties, and use
-              logical operators to create flexible authorization rules.
+              An ABAC rule is an expression that gives true (allow access) or
+              false (deny access). It can check the user's roles and attributes,
+              and the bank, account, transaction or customer of the request.
+              Write new rules in CEL. Scala rules work only where OBP-API allows
+              Scala code.
             </p>
           </div>
         </div>
@@ -206,6 +211,31 @@
               </p>
             </div>
 
+            <!-- Rule Language Field -->
+            <fieldset data-testid="abac-rule-language">
+              <legend class="mb-2 block text-sm font-medium ui-muted">
+                Rule Language
+              </legend>
+              <div class="space-y-2">
+                {#each ABAC_RULE_LANGUAGES as language}
+                  <label class="flex items-start gap-2">
+                    <input
+                      type="radio"
+                      name="rule_language"
+                      value={language.value}
+                      bind:group={formRuleLanguage}
+                      data-testid="abac-rule-language-{language.value}"
+                      class="mt-1"
+                    />
+                    <span>
+                      <span class="text-sm font-medium ui-text">{language.label}</span>
+                      <span class="block text-xs ui-muted">{language.hint}</span>
+                    </span>
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+
             <!-- Rule Code Field -->
             <div>
               <div class="mb-2 flex items-center justify-between">
@@ -231,8 +261,13 @@
                   <p
                     class="mb-2 text-xs font-medium ui-muted"
                   >
-                    Example Rule Codes:
+                    Example {formRuleLanguage === "cel" ? "CEL" : "Scala"} rules:
                   </p>
+                  {#if schemaError}
+                    <p class="text-xs ui-text-error">{schemaError}</p>
+                  {:else if exampleRuleCodes.length === 0}
+                    <p class="text-xs ui-muted">No examples for this language.</p>
+                  {/if}
                   <div class="space-y-2">
                     {#each exampleRuleCodes as example}
                       <div
@@ -276,13 +311,15 @@
                   required
                   rows="4"
                   spellcheck="false"
-                  placeholder="e.g., user.emailAddress.contains('admin')"
+                  name="rule_code"
+                  data-testid="abac-rule-code"
+                  placeholder={ABAC_RULE_CODE_PLACEHOLDERS[formRuleLanguage]}
                   class="w-full rounded-lg border py-2 pl-10 pr-4 font-mono text-sm focus:outline-none focus:ring-2 ui-card ui-text ui-border"
                 ></textarea>
               </div>
               <p class="mt-1 text-xs ui-muted">
-                A code expression that evaluates the access control logic (e.g.,
-                checking user attributes, roles, or resource properties)
+                An expression that gives true or false. OBP-API checks it when you
+                save the rule.
               </p>
             </div>
 
