@@ -25,8 +25,6 @@
  *         corresponding requires_bank_id=true variant.
  */
 export const ROLE_SUPERSEDED_BY: Record<string, string[]> = {
-	// AddUserToGroup
-	CanAddUserToGroupAtOneBank: ['CanAddUserToGroupAtAllBanks'],
 	// ATM
 	CanCreateAtm: ['CanCreateAtmAtAnyBank'],
 	CanCreateAtmAttribute: ['CanCreateAtmAttributeAtAnyBank'],
@@ -69,12 +67,6 @@ export const ROLE_SUPERSEDED_BY: Record<string, string[]> = {
 	CanGetEntitlementsForOneBank: ['CanGetEntitlementsForAnyBank'],
 	// FX Rate
 	CanCreateFxRate: ['CanCreateFxRateAtAnyBank'],
-	// Group
-	CanCreateGroupAtOneBank: ['CanCreateGroupAtAllBanks'],
-	CanDeleteGroupAtOneBank: ['CanDeleteGroupAtAllBanks'],
-	CanGetGroupsAtOneBank: ['CanGetGroupsAtAllBanks'],
-	CanRemoveUserFromGroupAtOneBank: ['CanRemoveUserFromGroupAtAllBanks'],
-	CanUpdateGroupAtOneBank: ['CanUpdateGroupAtAllBanks'],
 	// Historical transaction (the no-bank-id version is the broader one)
 	CanCreateHistoricalTransactionAtBank: ['CanCreateHistoricalTransaction'],
 	// Product
@@ -89,8 +81,6 @@ export const ROLE_SUPERSEDED_BY: Record<string, string[]> = {
 	CanCreateUserCustomerLink: ['CanCreateUserCustomerLinkAtAnyBank'],
 	CanDeleteUserCustomerLink: ['CanDeleteUserCustomerLinkAtAnyBank'],
 	CanGetUserCustomerLink: ['CanGetUserCustomerLinkAtAnyBank'],
-	// User group memberships
-	CanGetUserGroupMembershipsAtOneBank: ['CanGetUserGroupMembershipsAtAllBanks'],
 	// Agent status
 	CanUpdateAgentStatusAtOneBank: ['CanUpdateAgentStatusAtAnyBank'],
 	// Accounts
