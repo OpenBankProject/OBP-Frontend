@@ -324,11 +324,6 @@
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
-   "undocumented_fields": [
-    "well_known_uris",
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
    "note": "The path is handed to the shared OAuth2ProviderManager (packages/shared/src/lib/server/oauth/providerManager.ts), which GETs it with obp_requests and reads well_known_uris[].provider and .url to set up the login providers."
   },
   {
@@ -6801,10 +6796,6 @@
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
-   "undocumented_fields": [
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
    "note": "Cohort passes this path to the shared OAuth2ProviderManager, which GETs it (providerManager.ts fetchWellKnownUris) and reads each provider and url."
   },
   {
@@ -7021,8 +7012,7 @@
     "organisations[].name",
     "organisations[].status",
     "organisations[].member_role"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "POST",
@@ -7034,8 +7024,7 @@
    ],
    "reads": [
     "organisation_id"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "GET",
@@ -7050,8 +7039,7 @@
     "members[].user_id",
     "members[].username",
     "members[].member_role"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "POST",
@@ -7061,8 +7049,7 @@
     "obpRequests.post(`${organisationPath(organisationId)}/members`, { user_id: memberUserId, member_role: memberRole }, userToken)",
     "const MY = '/obp/v7.0.0/my/organisations';"
    ],
-   "reads": [],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   "reads": []
   },
   {
    "verb": "PUT",
@@ -7073,8 +7060,7 @@
     "const memberPath = (organisationId: string, memberUserId: string) => `${organisationPath(organisationId)}/members/${encodeURIComponent(memberUserId)}`;",
     "const MY = '/obp/v7.0.0/my/organisations';"
    ],
-   "reads": [],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   "reads": []
   },
   {
    "verb": "DELETE",
@@ -7085,8 +7071,7 @@
     "const memberPath = (organisationId: string, memberUserId: string) => `${organisationPath(organisationId)}/members/${encodeURIComponent(memberUserId)}`;",
     "const MY = '/obp/v7.0.0/my/organisations';"
    ],
-   "reads": [],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   "reads": []
   },
   {
    "verb": "GET",
@@ -7100,8 +7085,7 @@
     "organisation_id",
     "bank_id",
     "name"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "GET",
@@ -7115,8 +7099,7 @@
     "members[].user_id",
     "members[].username",
     "members[].member_role"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "GET",
@@ -7316,10 +7299,6 @@
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
-   "undocumented_fields": [
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
    "note": "Conformator passes this path to the shared OAuth2ProviderManager, which GETs it (providerManager.ts fetchWellKnownUris) and reads each provider and url."
   },
   {
@@ -7332,8 +7311,7 @@
    "reads": [
     "organisation_id",
     "name"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "GET",
@@ -7346,8 +7324,7 @@
     "name",
     "status",
     "organisation_id"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "GET",
@@ -7360,8 +7337,7 @@
     "members[].user_id",
     "members[].username",
     "members[].member_role"
-   ],
-   "undocumented_endpoint": "The OBP-API whose resource docs the snapshot is taken from does not document the Organisation endpoints."
+   ]
   },
   {
    "verb": "POST",
@@ -7413,8 +7389,7 @@
    "needles": [
     "obpRequests.delete(`/obp/v7.0.0/banks/${encodeURIComponent(space)}/entitlements/${encodeURIComponent(removal.entitlement_id)}`, token)"
    ],
-   "reads": [],
-   "undocumented_endpoint": "Not documented in the resource docs of v7.0.0 of the OBP-API the snapshot is taken from: they document DELETE /obp/v7.0.0/entitlements/ENTITLEMENT_ID (Role CanDeleteEntitlementAtAnyBank), not a delete at a bank."
+   "reads": []
   },
   {
    "verb": "GET",
@@ -7600,10 +7575,6 @@
     "'/obp/v5.1.0/well-known'"
    ],
    "reads": [
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
-   "undocumented_fields": [
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
@@ -10007,9 +9978,6 @@
    "reads": [
     "allowed"
    ],
-   "undocumented_fields": [
-    "allowed"
-   ],
    "note": "BANK_ID is always SYS. The code reads body.allowed, which the documented field list does not have."
   },
   {
@@ -10021,10 +9989,6 @@
     "this.obpRequests.get(this.wellKnownEndpoint)"
    ],
    "reads": [
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
-   "undocumented_fields": [
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
@@ -10644,11 +10608,6 @@
     "well_known_uris[].provider",
     "well_known_uris[].url"
    ],
-   "undocumented_fields": [
-    "well_known_uris",
-    "well_known_uris[].provider",
-    "well_known_uris[].url"
-   ],
    "note": "The shared OAuth2ProviderManager reads well_known_uris[].provider and .url to set up the login providers."
   },
   {
@@ -10693,7 +10652,6 @@
     "/dynamic-entities/${encodeURIComponent(dynamicEntityId)}/audit-chain`"
    ],
    "reads": [],
-   "undocumented_endpoint": "In OBP-API since the Dynamic Entity audit chains were added (November 2026); the OBP-API whose resource docs the snapshot is taken from does not document them yet. Take the snapshot again once it does.",
    "note": "Only success, or the error OBP-09042 (already started), is read."
   },
   {
@@ -10707,8 +10665,7 @@
    "reads": [
     "last_sequence",
     "last_hash"
-   ],
-   "undocumented_endpoint": "In OBP-API since the Dynamic Entity audit chains were added (November 2026); the OBP-API whose resource docs the snapshot is taken from does not document them yet. Take the snapshot again once it does."
+   ]
   },
   {
    "verb": "GET",
@@ -10730,8 +10687,7 @@
     "problems[].chain_id",
     "problems[].problem",
     "checked_at"
-   ],
-   "undocumented_endpoint": "In OBP-API since the Dynamic Entity audit chains were added (November 2026); the OBP-API whose resource docs the snapshot is taken from does not document them yet. Take the snapshot again once it does."
+   ]
   },
   {
    "verb": "GET",
@@ -10748,7 +10704,6 @@
     "entries[].recorded_at",
     "entries[].data"
    ],
-   "undocumented_endpoint": "In OBP-API since the Dynamic Entity audit chains were added (November 2026); the OBP-API whose resource docs the snapshot is taken from does not document them yet. Take the snapshot again once it does.",
    "note": "data is read for entity_name and bank_id, which a CHAIN_STARTED entry records."
   },
   {
@@ -10763,8 +10718,131 @@
     "chains_sealed",
     "root_chain.last_sequence",
     "root_chain.last_hash"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/groups",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "obpRequests.get('/obp/v7.0.0/groups', token)"
    ],
-   "undocumented_endpoint": "In OBP-API since the Dynamic Entity audit chains were added (November 2026); the OBP-API whose resource docs the snapshot is taken from does not document them yet. Take the snapshot again once it does."
+   "reads": [
+    "groups[].group_id",
+    "groups[].bank_id",
+    "groups[].group_name",
+    "groups[].list_of_roles",
+    "groups[].is_enabled"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/my/group-membership-requests",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    ".get('/obp/v7.0.0/my/group-membership-requests', token)"
+   ],
+   "reads": [
+    "group_membership_requests[].group_id",
+    "group_membership_requests[].status",
+    "group_membership_requests[].checker_comment"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/my/group-membership-requests",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "'/obp/v7.0.0/my/group-membership-requests',"
+   ],
+   "reads": [],
+   "note": "Only success or failure is read."
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v6.0.0/management/groups",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "`/obp/v6.0.0/management/groups?bank_id=${encodeURIComponent(wanted.bank_id)}`"
+   ],
+   "reads": [
+    "groups[].group_id",
+    "groups[].bank_id",
+    "groups[].group_name",
+    "groups[].list_of_roles",
+    "groups[].is_enabled"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v6.0.0/management/groups",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "'/obp/v6.0.0/management/groups',"
+   ],
+   "reads": [],
+   "note": "Only success or failure is read."
+  },
+  {
+   "verb": "PUT",
+   "path": "/obp/v6.0.0/management/groups/GROUP_ID",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "`/obp/v6.0.0/management/groups/${encodeURIComponent(existing.group_id)}`,"
+   ],
+   "reads": [],
+   "note": "Only success or failure is read."
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/management/groups/GROUP_ID/sync-members",
+   "source": "apps/conformator/src/lib/server/staffGroups.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/groups/${encodeURIComponent(existing.group_id)}/sync-members`"
+   ],
+   "reads": [],
+   "note": "Only success or failure is read."
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/group-membership-requests",
+   "source": "apps/api-manager/src/routes/(protected)/rbac/group-membership-requests/+page.server.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/group-membership-requests?status=${status}`"
+   ],
+   "reads": [
+    "group_membership_requests[].group_membership_request_id",
+    "group_membership_requests[].group_id",
+    "group_membership_requests[].group_name",
+    "group_membership_requests[].bank_id",
+    "group_membership_requests[].user_id",
+    "group_membership_requests[].username",
+    "group_membership_requests[].business_justification",
+    "group_membership_requests[].status",
+    "group_membership_requests[].checker_comment",
+    "group_membership_requests[].created",
+    "group_membership_requests[].updated"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/management/group-membership-requests/GROUP_MEMBERSHIP_REQUEST_ID/approval",
+   "source": "apps/api-manager/src/routes/(protected)/rbac/group-membership-requests/+page.server.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/group-membership-requests/${encodeURIComponent(requestId)}/${decision}`"
+   ],
+   "reads": [],
+   "note": "The same line also sends .../rejection, listed below. Only success or failure is read."
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/management/group-membership-requests/GROUP_MEMBERSHIP_REQUEST_ID/rejection",
+   "source": "apps/api-manager/src/routes/(protected)/rbac/group-membership-requests/+page.server.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/group-membership-requests/${encodeURIComponent(requestId)}/${decision}`"
+   ],
+   "reads": [],
+   "note": "Only success or failure is read."
   }
  ],
  "not_calls": [
