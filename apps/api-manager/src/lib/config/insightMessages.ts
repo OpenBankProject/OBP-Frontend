@@ -40,6 +40,7 @@ const routeDescriptions: Array<{ pattern: RegExp; description: string }> = [
   { pattern: /^\/rbac\/entitlements\/create/, description: "Create Entitlement" },
   { pattern: /^\/rbac\/entitlements/, description: "Entitlements" },
   { pattern: /^\/rbac\/roles/, description: "Roles" },
+  { pattern: /^\/rbac\/group-membership-requests/, description: "Group Membership Requests" },
   { pattern: /^\/rbac\/groups/, description: "Groups" },
   { pattern: /^\/rbac\/memberships/, description: "Memberships" },
   { pattern: /^\/rbac\/entitlement-requests/, description: "Entitlement Requests" },

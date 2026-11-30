@@ -431,6 +431,11 @@ function buildRbacItems(): NavigationItem[] {
       label: "Entitlement Requests",
       iconComponent: FileCheck,
     },
+    {
+      href: "/rbac/group-membership-requests",
+      label: "Group Membership Requests",
+      iconComponent: FileCheck,
+    },
   ];
 
   return items;
@@ -974,6 +979,7 @@ const governSection = domain("govern", "Govern", Shield,
       { href: "/rbac/entitlement-requests", label: "Entitlement Requests", iconComponent: FileSignature },
       { href: "/rbac/groups", label: "Groups", iconComponent: Users },
       { href: "/rbac/memberships", label: "Memberships", iconComponent: IdCardLanyard },
+      { href: "/rbac/group-membership-requests", label: "Group Membership Requests", iconComponent: FileSignature },
     ] },
     { label: "Rules", items: [
       { href: "/abac/rules", label: "ABAC Rules", iconComponent: Lock },

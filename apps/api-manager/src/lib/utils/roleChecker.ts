@@ -65,25 +65,29 @@ export const SITE_MAP: Record<string, PageRoleConfig> = {
       { role: "CanDeleteEntitlementRequestsAtAnyBank" },
     ],
   },
+  "/rbac/group-membership-requests": {
+    required: [{ role: "CanAddUserToGroupAtOneBank" }],
+  },
+  // The Group Roles are held at a bank, or at SYS for system level Groups. There are no AllBanks versions.
   "/rbac/groups": {
-    required: [{ role: "CanGetGroupsAtAllBanks" }],
+    required: [{ role: "CanGetGroupsAtOneBank" }],
   },
   "/rbac/groups/create": {
-    required: [{ role: "CanCreateGroupAtAllBanks" }],
+    required: [{ role: "CanCreateGroupAtOneBank" }],
   },
   "/rbac/groups/[group_id]": {
     required: [{ role: "CanGetEntitlementsForAnyBank" }],
   },
   "/rbac/groups/[group_id]/edit": {
-    required: [{ role: "CanUpdateGroupAtAllBanks" }],
+    required: [{ role: "CanUpdateGroupAtOneBank" }],
   },
   "/rbac/groups/[group_id]/delete": {
-    required: [{ role: "CanDeleteGroupAtAllBanks" }],
+    required: [{ role: "CanDeleteGroupAtOneBank" }],
   },
   "/rbac/memberships": {
     required: [
       { role: "CanGetEntitlementsForAnyBank" },
-      { role: "CanGetGroupsAtAllBanks" },
+      { role: "CanGetGroupsAtOneBank" },
     ],
     requirementType: "AND",
   },
