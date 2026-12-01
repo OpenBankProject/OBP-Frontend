@@ -82,12 +82,6 @@
 					</p>
 					<form method="post" action="?/confirm" id="confirmForm">
 						<input type="hidden" name="consentId" value={data.consentId} />
-						<input type="hidden" name="hasBalanceAccess" value={String(data.hasBalanceAccess)} />
-						<input
-							type="hidden"
-							name="hasTransactionAccess"
-							value={String(data.hasTransactionAccess)}
-						/>
 						<div class="space-y-3">
 							{#each data.userIbans as account}
 								<label
@@ -141,12 +135,6 @@
 				{:else}
 					<form method="post" action="?/confirm" class="flex-1">
 						<input type="hidden" name="consentId" value={data.consentId} />
-						<input type="hidden" name="hasBalanceAccess" value={String(data.hasBalanceAccess)} />
-						<input
-							type="hidden"
-							name="hasTransactionAccess"
-							value={String(data.hasTransactionAccess)}
-						/>
 						<button type="submit" class="btn preset-filled-primary-500 w-full">Confirm</button>
 					</form>
 				{/if}
