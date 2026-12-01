@@ -133,7 +133,7 @@ describe('confirm-bg-consent-request confirm action', () => {
 		expect(obp_requests.put).not.toHaveBeenCalled();
 	});
 
-	it('records the selection of a bank-offered consent at the bank of the selected accounts', async () => {
+	it('records the selection of a bank-offered consent on the PSU-scoped endpoint', async () => {
 		routeGets(bankOfferedConsent);
 		vi.mocked(obp_requests.put).mockResolvedValue({});
 
@@ -147,7 +147,7 @@ describe('confirm-bg-consent-request confirm action', () => {
 		).rejects.toMatchObject({ status: 303 });
 
 		expect(obp_requests.put).toHaveBeenCalledWith(
-			`/obp/v5.1.0/management/banks/bank-1/consents/${CONSENT_ID}/account-access`,
+			`/obp/v7.0.0/my/consents/${CONSENT_ID}/account-access`,
 			// balances comes from the consent asking for it, not from a posted flag.
 			{ access: { accounts: [{ iban: IBAN_B }], balances: [{ iban: IBAN_B }] } },
 			'psu-token'
@@ -177,22 +177,25 @@ describe('confirm-bg-consent-request confirm action', () => {
 		expect(obp_requests.put).not.toHaveBeenCalled();
 	});
 
-	it('explains a missing bank role on a bank-offered consent instead of showing the raw error', async () => {
+	it("shows OBP-API's reason when it refuses the PSU's choice", async () => {
 		routeGets(bankOfferedConsent);
 		vi.mocked(obp_requests.put).mockRejectedValue(
 			new OBPRequestError(
-				403,
-				'OBP-20006: User is missing one or more roles: CanUpdateConsentAccountAccessAtOneBank or CanUpdateConsentAccountAccessAtAnyBank'
+				400,
+				'OBP-35062: This consent already says which accounts it covers: it names them, or asks for all of them.'
 			)
 		);
 
-		const result = (await actions.confirm(
+		const result = await actions.confirm(
 			event([
 				['consentId', CONSENT_ID],
 				['selectedIbans', IBAN_A]
 			])
-		)) as { message: string };
-		expect(result.message).toMatch(/does not let you record that choice yourself/);
+		);
+		expect(result).toEqual({
+			message:
+				'OBP-35062: This consent already says which accounts it covers: it names them, or asks for all of them.'
+		});
 	});
 
 	it('reports a consent that cannot be read', async () => {

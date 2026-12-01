@@ -181,12 +181,11 @@ export const actions = {
 					return { message: selection.message };
 				}
 
-				// OBP-API has no PSU-facing way yet to record the accounts of a bank-offered consent;
-				// this management endpoint is the only one, and it needs
-				// CanUpdateConsentAccountAccessAtOneBank (or AtAnyBank). The bank is the one the
-				// selected accounts are held at.
+				// Recorded on the PSU's own token, with no role: OBP-API checks again that the consent
+				// is bank offered and still waiting, and that the PSU holds every account, and takes
+				// the bank from the accounts.
 				await obp_requests.put(
-					`/obp/v5.1.0/management/banks/${encodeURIComponent(selection.bankId)}/consents/${encodeURIComponent(consentId)}/account-access`,
+					`/obp/v7.0.0/my/consents/${encodeURIComponent(consentId)}/account-access`,
 					{ access: selection.access },
 					token
 				);
@@ -199,10 +198,7 @@ export const actions = {
 			logger.error('Error confirming BG consent request:', e);
 			let errorMessage = 'Failed to confirm consent request.';
 			if (e instanceof OBPRequestError) {
-				errorMessage =
-					e.obpErrorCode === 'OBP-20006'
-						? 'This consent asks you to choose the accounts, and the bank does not let you record that choice yourself yet. Please contact the bank, or ask the application to name the accounts in its request.'
-						: e.message;
+				errorMessage = e.message;
 			}
 			return { message: errorMessage };
 		}

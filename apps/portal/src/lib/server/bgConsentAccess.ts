@@ -97,7 +97,7 @@ export type BankOfferedSelection =
  * The account access to write for a bank-offered consent from the IBANs the PSU ticked.
  *
  * Every ticked IBAN must be one of the PSU's own accounts, and they must all be at one bank: the
- * consent is given to one ASPSP, and the bank in the request path is the one whose rules apply.
+ * consent is given to one ASPSP, and OBP-API refuses a choice that spans banks.
  * Which lists are filled comes from the consent, not from the form: an empty `balances` list asks
  * for balances on whatever the PSU picks, an absent one does not.
  */
