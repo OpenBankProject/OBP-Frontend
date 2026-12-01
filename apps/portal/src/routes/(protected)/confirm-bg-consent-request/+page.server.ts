@@ -138,7 +138,6 @@ export async function load(event: RequestEvent) {
 	}
 }
 
-
 /** The consent as the PSU may read it, with its decoded JWT payload. */
 async function fetchConsent(consentId: string, token: string) {
 	const consent = await obp_requests.get(`/obp/v5.1.0/user/current/consents/${consentId}`, token);

@@ -60,8 +60,18 @@ const bankOfferedConsent = consentWith({
 
 const myAccounts = {
 	accounts: [
-		{ id: 'acc-a', bank_id: 'bank-1', label: 'Current', account_routings: [{ scheme: 'IBAN', address: IBAN_A }] },
-		{ id: 'acc-b', bank_id: 'bank-1', label: 'Savings', account_routings: [{ scheme: 'IBAN', address: IBAN_B }] }
+		{
+			id: 'acc-a',
+			bank_id: 'bank-1',
+			label: 'Current',
+			account_routings: [{ scheme: 'IBAN', address: IBAN_A }]
+		},
+		{
+			id: 'acc-b',
+			bank_id: 'bank-1',
+			label: 'Savings',
+			account_routings: [{ scheme: 'IBAN', address: IBAN_B }]
+		}
 	]
 };
 
@@ -153,7 +163,9 @@ describe('confirm-bg-consent-request confirm action', () => {
 				['selectedIbans', 'GB33BUKB20201555555555']
 			])
 		);
-		expect(result).toEqual({ message: 'One of the selected accounts is not one of your accounts.' });
+		expect(result).toEqual({
+			message: 'One of the selected accounts is not one of your accounts.'
+		});
 		expect(obp_requests.put).not.toHaveBeenCalled();
 	});
 
@@ -184,7 +196,9 @@ describe('confirm-bg-consent-request confirm action', () => {
 	});
 
 	it('reports a consent that cannot be read', async () => {
-		vi.mocked(obp_requests.get).mockRejectedValue(new OBPRequestError(404, 'OBP-35001: Consent not found.'));
+		vi.mocked(obp_requests.get).mockRejectedValue(
+			new OBPRequestError(404, 'OBP-35001: Consent not found.')
+		);
 
 		const result = await actions.confirm(event([['consentId', CONSENT_ID]]));
 		expect(result).toEqual({ message: 'OBP-35001: Consent not found.' });

@@ -25,7 +25,10 @@ vi.mock('$lib/obp/requests', () => ({
 }));
 
 import { obp_requests } from '$lib/obp/requests';
-import { load, actions } from '$lib/../routes/(protected)/confirm-bg-consent-request-sca/+page.server';
+import {
+	load,
+	actions
+} from '$lib/../routes/(protected)/confirm-bg-consent-request-sca/+page.server';
 
 const CONSENT_ID = 'c0ffee00-0000-4000-8000-000000000002';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -38,10 +41,15 @@ describe('confirm-bg-consent-request-sca Berlin Group calls', () => {
 	beforeEach(() => vi.clearAllMocks());
 
 	it('starts the authorisation with a UUID X-Request-ID', async () => {
-		vi.mocked(obp_requests.post).mockResolvedValue({ authorisationId: 'auth-1', scaStatus: 'received' });
+		vi.mocked(obp_requests.post).mockResolvedValue({
+			authorisationId: 'auth-1',
+			scaStatus: 'received'
+		});
 
 		const result = await load({
-			url: new URL(`https://portal.example/confirm-bg-consent-request-sca?CONSENT_ID=${CONSENT_ID}`),
+			url: new URL(
+				`https://portal.example/confirm-bg-consent-request-sca?CONSENT_ID=${CONSENT_ID}`
+			),
 			locals: { session: session({ oauth: { access_token: 'psu-token' } }) }
 		} as never);
 

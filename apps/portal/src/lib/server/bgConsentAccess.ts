@@ -82,7 +82,11 @@ export function psuIbanAccountsOf(accounts: any[] | null | undefined): PsuIbanAc
 /** The bank a consent's views point at, or '' when it has none (a bank-offered consent before selection). */
 export function consentBankIdOf(jwtPayload: any): string {
 	const views: any[] = Array.isArray(jwtPayload?.views) ? jwtPayload.views : [];
-	return views.map((view) => view?.bank_id).find((bankId) => typeof bankId === 'string' && bankId !== '') ?? '';
+	return (
+		views
+			.map((view) => view?.bank_id)
+			.find((bankId) => typeof bankId === 'string' && bankId !== '') ?? ''
+	);
 }
 
 export type BankOfferedSelection =

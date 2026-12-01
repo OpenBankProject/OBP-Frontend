@@ -51,7 +51,9 @@ describe('needsPsuAccountSelection', () => {
 
 	it('is false for a global scope, which OBP-API binds at SCA', () => {
 		expect(needsPsuAccountSelection({ availableAccounts: 'allAccounts' })).toBe(false);
-		expect(needsPsuAccountSelection({ accounts: [], availableAccounts: 'allAccounts' })).toBe(false);
+		expect(needsPsuAccountSelection({ accounts: [], availableAccounts: 'allAccounts' })).toBe(
+			false
+		);
 		expect(
 			needsPsuAccountSelection({ allPsd2: 'allAccounts' } as Record<string, unknown> as never)
 		).toBe(false);
@@ -85,7 +87,11 @@ describe('psuIbanAccountsOf', () => {
 					{ scheme: 'IBAN', address: IBAN_A }
 				]
 			},
-			{ id: 'acc-x', bank_id: 'bank-1', account_routings: [{ scheme: 'AccountNumber', address: '9' }] },
+			{
+				id: 'acc-x',
+				bank_id: 'bank-1',
+				account_routings: [{ scheme: 'AccountNumber', address: '9' }]
+			},
 			{ id: 'acc-y', bank_id: 'bank-1' }
 		];
 		expect(psuIbanAccountsOf(accounts)).toEqual([
@@ -139,7 +145,11 @@ describe('bankOfferedSelection', () => {
 
 	it('only fills the lists the consent asked for', () => {
 		const result = bankOfferedSelection({ accounts: [] }, [IBAN_A], psuAccounts);
-		expect(result).toEqual({ ok: true, bankId: 'bank-1', access: { accounts: [{ iban: IBAN_A }] } });
+		expect(result).toEqual({
+			ok: true,
+			bankId: 'bank-1',
+			access: { accounts: [{ iban: IBAN_A }] }
+		});
 	});
 
 	it('matches IBANs regardless of spacing and case, and de-duplicates', () => {
@@ -148,7 +158,11 @@ describe('bankOfferedSelection', () => {
 			['de02 3704 0044 0532 0131 11', IBAN_A],
 			psuAccounts
 		);
-		expect(result).toEqual({ ok: true, bankId: 'bank-1', access: { accounts: [{ iban: IBAN_A }] } });
+		expect(result).toEqual({
+			ok: true,
+			bankId: 'bank-1',
+			access: { accounts: [{ iban: IBAN_A }] }
+		});
 	});
 
 	it('refuses an empty selection', () => {
@@ -157,8 +171,15 @@ describe('bankOfferedSelection', () => {
 	});
 
 	it('refuses an IBAN that is not one of the PSU accounts', () => {
-		const result = bankOfferedSelection(bankOffered, [IBAN_A, 'GB33BUKB20201555555555'], psuAccounts);
-		expect(result).toEqual({ ok: false, message: 'One of the selected accounts is not one of your accounts.' });
+		const result = bankOfferedSelection(
+			bankOffered,
+			[IBAN_A, 'GB33BUKB20201555555555'],
+			psuAccounts
+		);
+		expect(result).toEqual({
+			ok: false,
+			message: 'One of the selected accounts is not one of your accounts.'
+		});
 	});
 
 	it('refuses accounts at more than one bank', () => {
