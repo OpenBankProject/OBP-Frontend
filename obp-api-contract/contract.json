@@ -819,7 +819,6 @@
    "reads": [
     "parameters[].name",
     "parameters[].type",
-    "parameters[].required",
     "parameters[].description",
     "parameters[].category",
     "object_types[].name",
@@ -827,19 +826,69 @@
     "object_types[].properties[].name",
     "object_types[].properties[].type",
     "object_types[].properties[].description",
+    "examples[].rule_name",
+    "examples[].rule_code",
     "examples[].description",
-    "examples[].category",
-    "examples[].title",
-    "examples[].code",
+    "examples[].policy",
     "available_operators[]",
-    "notes[]"
+    "notes[]",
+    "cel.variables[].name",
+    "cel.variables[].type",
+    "cel.variables[].description",
+    "cel.variables[].category",
+    "cel.object_types[].name",
+    "cel.object_types[].description",
+    "cel.object_types[].properties[].name",
+    "cel.object_types[].properties[].type",
+    "cel.object_types[].properties[].description",
+    "cel.examples[].rule_name",
+    "cel.examples[].rule_code",
+    "cel.examples[].description",
+    "cel.examples[].policy",
+    "cel.notes[]"
    ],
    "undocumented_fields": [
-    "examples[].category",
-    "examples[].title",
-    "examples[].code"
+    "cel.variables[].name",
+    "cel.variables[].type",
+    "cel.variables[].description",
+    "cel.variables[].category",
+    "cel.object_types[].name",
+    "cel.object_types[].description",
+    "cel.object_types[].properties[].name",
+    "cel.object_types[].properties[].type",
+    "cel.object_types[].properties[].description",
+    "cel.examples[].rule_name",
+    "cel.examples[].rule_code",
+    "cel.examples[].description",
+    "cel.examples[].policy",
+    "cel.notes[]"
    ],
-   "note": "Examples are grouped by category and inserted by their code; the docs describe examples with rule_name/rule_code/policy instead."
+   "note": "The sidebar shows one language's part of the schema (abacRuleLanguage.ts, schemaForLanguage): Scala is read from the top level, CEL from the `cel` section, which has `variables` where Scala has `parameters`. The docs describe only the Scala part, so every `cel.` field is undocumented; an OBP-API older than CEL rules has no `cel` section."
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v6.0.0/management/abac-rules-schema",
+   "source": "apps/api-manager/src/routes/(protected)/abac/rules/create/+page.svelte",
+   "needles": [
+    "\"/proxy/obp/v6.0.0/management/abac-rules-schema\""
+   ],
+   "reads": [
+    "examples[].rule_name",
+    "examples[].rule_code",
+    "examples[].description",
+    "examples[].policy",
+    "cel.examples[].rule_name",
+    "cel.examples[].rule_code",
+    "cel.examples[].description",
+    "cel.examples[].policy"
+   ],
+   "undocumented_fields": [
+    "cel.examples[].rule_name",
+    "cel.examples[].rule_code",
+    "cel.examples[].description",
+    "cel.examples[].policy"
+   ],
+   "note": "Only the examples are shown, for the chosen language, through schemaForLanguage: Scala from the top level, CEL from the `cel` section, which the docs do not describe."
   },
   {
    "verb": "POST",
@@ -11087,14 +11136,7 @@
   {
    "source": "apps/api-manager/src/routes/(protected)/abac/rules/[rule_id]/edit/+page.svelte",
    "needles": [
-    "`API Manager Proxy: /proxy/obp/v6.0.0/management/abac-rules-schema`"
-   ],
-   "reason": "error message text naming the endpoint"
-  },
-  {
-   "source": "apps/api-manager/src/routes/(protected)/abac/rules/[rule_id]/edit/+page.svelte",
-   "needles": [
-    "`OBP Endpoint: ${schema.endpoint || \"/obp/v6.0.0/management/abac-rules-schema\"}`"
+    "OBP Endpoint: /obp/v6.0.0/management/abac-rules-schema"
    ],
    "reason": "error message text naming the endpoint"
   },
