@@ -11522,6 +11522,13 @@
    "reason": "Berlin Group paths, not covered yet."
   },
   {
+   "source": "apps/portal/src/routes/(protected)/confirm-bg-payment/+page.server.ts",
+   "needles": [
+    "`/berlin-group/v1.3/payments/sepa-credit-transfers/${encodeURIComponent(paymentId)}`"
+   ],
+   "reason": "Berlin Group paths, not covered yet."
+  },
+  {
    "source": "apps/portal/src/routes/(protected)/otp/+page.server.ts",
    "needles": [
     "`/berlin-group/v1.3/${paymentService}/${paymentProduct}/${paymentId}/authorisations`",

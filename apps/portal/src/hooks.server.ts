@@ -573,6 +573,14 @@ declare module 'svelte-kit-sessions' {
 			authorisationId: string;
 		};
 		/**
+		 * The Berlin Group payment authorisation this PSU started on the payment confirm page, kept
+		 * so that a mistyped code is retried against the challenge whose code the PSU holds.
+		 */
+		bgPaymentAuthorisation?: {
+			paymentId: string;
+			authorisationId: string;
+		};
+		/**
 		 * The accounts the PSU ticked on the UK consent screen, bound to the challenge minted for
 		 * that selection. Held here rather than round-tripped through the URL so the consent cannot
 		 * be authorised for accounts that never appeared on the screen they consented from.
