@@ -107,6 +107,38 @@ async function readPayment(paymentId: string, token: string) {
 	return obp_requests.get(paymentPath(paymentId), token, berlinGroupRequestHeaders());
 }
 
+/**
+ * Where a payment stands, from its Berlin Group transactionStatus. OBP-API shows a payment that waits
+ * for the PSU as RCVD, an executed one as ACCP (COMPLETED), and one whose SCA failed as REJECTED.
+ */
+type PaymentState = 'waiting' | 'executed' | 'rejected' | 'cancelled' | 'other';
+
+const EXECUTED_STATUSES = ['ACCC', 'ACCP', 'ACSC', 'ACSP', 'ACTC', 'ACWC', 'ACWP', 'PART', 'COMPLETED'];
+
+function paymentStateOf(status: unknown): PaymentState {
+	const code = String(status ?? '').toUpperCase();
+	if (code === 'RCVD' || code === 'INITIATED') return 'waiting';
+	if (EXECUTED_STATUSES.includes(code)) return 'executed';
+	if (code === 'RJCT' || code === 'REJECTED') return 'rejected';
+	if (code === 'CANC' || code === 'CANCELLED') return 'cancelled';
+	return 'other';
+}
+
+/** The payment, or null when it cannot be read; the caller decides what a failed read means. */
+async function tryReadPayment(paymentId: string, token: string): Promise<any | null> {
+	try {
+		return await readPayment(paymentId, token);
+	} catch (e) {
+		logger.warn('Could not read BG payment:', e);
+		return null;
+	}
+}
+
+/** The TPP addresses of a payment already read, or read now; none when it cannot be read. */
+async function redirectsFor(payment: any | null, paymentId: string, token: string): Promise<PaymentRedirects> {
+	return redirectsOf(payment ?? (await tryReadPayment(paymentId, token)));
+}
+
 /** Forget the remembered authorisation, so the next payment starts its own. */
 async function forgetAuthorisation(event: { locals: App.Locals }) {
 	const { bgPaymentAuthorisation, ...rest } = event.locals.session.data;
@@ -116,7 +148,7 @@ async function forgetAuthorisation(event: { locals: App.Locals }) {
 
 export async function load(event: RequestEvent) {
 	const paymentId = event.url.searchParams.get('paymentId') ?? '';
-	const empty = { paymentId, payment: null, authorisationId: '', tppRedirectUri: '', tppRedirectUriProblem: null };
+	const empty = { paymentId, payment: null, state: 'other' as PaymentState, canAct: false, authorisationId: '', tppRedirectUri: '', tppRedirectUriProblem: null };
 	if (!paymentId) {
 		return { ...empty, loadError: 'Missing required parameter: paymentId.' };
 	}
@@ -127,6 +159,7 @@ export async function load(event: RequestEvent) {
 	try {
 		const payment = await readPayment(paymentId, token);
 		const redirects = redirectsOf(payment);
+		const state = paymentStateOf(payment?.transactionStatus);
 		// Starting an authorisation sends a new code, so it is the PSU's explicit step (the start
 		// action), never a side effect of rendering. Once started, the id is reused until the payment
 		// is confirmed, so a mistyped code can be retried with the code the PSU already holds.
@@ -134,6 +167,10 @@ export async function load(event: RequestEvent) {
 		return {
 			paymentId,
 			payment: summaryOf(payment),
+			// Continue and Decline only make sense while the payment waits for the PSU; otherwise the
+			// page shows where it stands.
+			state,
+			canAct: state === 'waiting',
 			authorisationId: started?.paymentId === paymentId ? started.authorisationId : '',
 			tppRedirectUri: redirects.tppRedirectUri,
 			tppRedirectUriProblem: redirects.tppRedirectUriProblem
@@ -181,26 +218,55 @@ export const actions = {
 		if (!token) {
 			return { message: 'No access token found in session.' };
 		}
-		if (!otp) {
-			return { message: 'Please enter the code.' };
-		}
-		// The authorisation comes from the session, not the form, so it is always the one this PSU started.
-		const started = event.locals.session.data.bgPaymentAuthorisation;
-		if (!paymentId || started?.paymentId !== paymentId) {
+		if (!paymentId) {
 			return { message: 'Start the authorisation first, then enter the code you receive.' };
 		}
+		const started = event.locals.session.data.bgPaymentAuthorisation;
 		try {
+			// A payment already executed means this is a second submission of a code that worked, so the
+			// PSU goes on to the TPP rather than seeing an error.
+			const before = await tryReadPayment(paymentId, token);
+			const state = before ? paymentStateOf(before.transactionStatus) : null;
+			if (state === 'executed') {
+				if (started?.paymentId === paymentId) await forgetAuthorisation(event);
+				const { tppRedirectUri } = redirectsOf(before);
+				if (tppRedirectUri) {
+					redirect(303, tppRedirectUri);
+				}
+				return { message: '', done: true };
+			}
+			if (state && state !== 'waiting') {
+				return { message: `This payment can no longer be authorised. Status: ${before.transactionStatus}.` };
+			}
+
+			if (!otp) {
+				return { message: 'Please enter the code.' };
+			}
+			// The authorisation comes from the session, not the form, so it is always the one this PSU started.
+			if (started?.paymentId !== paymentId) {
+				return { message: 'Start the authorisation first, then enter the code you receive.' };
+			}
 			const result = await obp_requests.put(
 				`${paymentPath(paymentId)}/authorisations/${encodeURIComponent(started.authorisationId)}`,
 				{ scaAuthenticationData: otp },
 				token,
 				berlinGroupRequestHeaders()
 			);
+			if (result?.scaStatus === 'failed') {
+				// OBP-API has rejected the payment; another code cannot change that.
+				await forgetAuthorisation(event);
+				const { nokRedirectUri } = await redirectsFor(before, paymentId, token);
+				if (nokRedirectUri) {
+					redirect(303, nokRedirectUri);
+				}
+				return { message: '', failed: true };
+			}
 			if (result?.scaStatus !== 'finalised') {
 				return { message: `The code was not accepted. Status: ${result?.scaStatus ?? 'unknown'}` };
 			}
+			// The payment is executed from here on: a failed read only costs the way back to the TPP.
 			await forgetAuthorisation(event);
-			const { tppRedirectUri } = redirectsOf(await readPayment(paymentId, token));
+			const { tppRedirectUri } = await redirectsFor(before, paymentId, token);
 			if (tppRedirectUri) {
 				redirect(303, tppRedirectUri);
 			}
@@ -212,22 +278,31 @@ export const actions = {
 		}
 	},
 
-	/** Decline: nothing is authorised, and the PSU returns to the TPP's Nok address. */
+	/**
+	 * Decline: the payment is cancelled at OBP-API (the Berlin Group DELETE on the payment), so it can
+	 * no longer be authorised, and the PSU returns to the TPP's Nok address.
+	 */
 	refuse: async (event) => {
 		const paymentId = String((await event.request.formData()).get('paymentId') ?? '');
 		const token = tokenOf(event);
 		if (!paymentId || !token) {
 			return { message: 'Cannot refuse: the session or the payment id is missing.' };
 		}
-		let nokRedirectUri = '';
 		try {
-			nokRedirectUri = redirectsOf(await readPayment(paymentId, token)).nokRedirectUri;
+			// 204 means cancelled. 202 means the cancel itself needs an authorisation, which only a
+			// payment past RCVD asks for, so it is not cancelled yet.
+			const cancel = await obp_requests.delete(paymentPath(paymentId), token, berlinGroupRequestHeaders());
+			if (cancel && paymentStateOf(cancel.transactionStatus) !== 'cancelled') {
+				return { message: `The payment is not cancelled. Status: ${cancel.transactionStatus ?? 'unknown'}` };
+			}
 		} catch (e) {
-			logger.error('Error reading BG payment for refusal:', e);
+			logger.error('Error cancelling BG payment:', e);
+			return { message: reason(e, 'Failed to cancel the payment.') };
 		}
 		if (event.locals.session.data.bgPaymentAuthorisation?.paymentId === paymentId) {
 			await forgetAuthorisation(event);
 		}
+		const { nokRedirectUri } = await redirectsFor(null, paymentId, token);
 		if (nokRedirectUri) {
 			redirect(303, nokRedirectUri);
 		}

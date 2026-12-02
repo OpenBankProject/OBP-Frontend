@@ -18,7 +18,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('$lib/obp/requests', () => ({
-	obp_requests: { get: vi.fn(), post: vi.fn(), put: vi.fn() }
+	obp_requests: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }
 }));
 
 import { obp_requests } from '$lib/obp/requests';
@@ -110,6 +110,13 @@ describe('confirm-bg-payment load', () => {
 		expect(data.tppRedirectUriProblem).toMatch(/http is only allowed/);
 	});
 
+	it('offers the actions only while the payment waits for the PSU', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
+		expect(((await load(event({}))) as any).canAct).toBe(true);
+		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, transactionStatus: 'ACCP' });
+		expect(((await load(event({}))) as any).canAct).toBe(false);
+	});
+
 	it('encodes the payment id in the path', async () => {
 		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
 		await load(event({ query: '?paymentId=a%2Fb' }));
@@ -162,6 +169,7 @@ describe('confirm-bg-payment actions', () => {
 	});
 
 	it('a wrong code keeps the authorisation so the PSU can retry with the same code they hold', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
 		vi.mocked(obp_requests.put).mockRejectedValue(new OBPRequestError(400, 'OBP-40012: wrong answer'));
 		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
 		const result: any = await actions.confirm(event({ form: { paymentId: 'pay-1', otp: '999' }, s }));
@@ -177,20 +185,104 @@ describe('confirm-bg-payment actions', () => {
 		expect(result.done).toBe(true);
 	});
 
-	it('refuse sends the PSU to the TPP-Nok-Redirect-URI without authorising', async () => {
+	it('refuse cancels the payment at OBP-API, then sends the PSU to the TPP-Nok-Redirect-URI', async () => {
 		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
-		await expect(actions.refuse(event({ form: { paymentId: 'pay-1' } }))).rejects.toMatchObject({
+		vi.mocked(obp_requests.delete).mockResolvedValue(null);
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		await expect(actions.refuse(event({ form: { paymentId: 'pay-1' }, s }))).rejects.toMatchObject({
 			status: 303,
 			location: 'https://hola.example/bg-payment-refused'
 		});
+		expect(obp_requests.delete).toHaveBeenCalledWith(PAYMENT_PATH, 'psu-token', expect.objectContaining({ 'X-Request-ID': expect.any(String) }));
 		expect(obp_requests.post).not.toHaveBeenCalled();
 		expect(obp_requests.put).not.toHaveBeenCalled();
+		expect(s.data.bgPaymentAuthorisation).toBeUndefined();
 	});
 
 	it('refuse falls back to the TPP-Redirect-URI when no Nok address was sent', async () => {
 		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, _links: { tppRedirect: { href: 'https://hola.example/bg-payment-return' } } });
+		vi.mocked(obp_requests.delete).mockResolvedValue(null);
 		await expect(actions.refuse(event({ form: { paymentId: 'pay-1' } }))).rejects.toMatchObject({
 			location: 'https://hola.example/bg-payment-return'
 		});
+	});
+
+	it('refuse says nothing was paid only after the cancel succeeded, when there is no TPP address', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, _links: {} });
+		vi.mocked(obp_requests.delete).mockResolvedValue(null);
+		const result: any = await actions.refuse(event({ form: { paymentId: 'pay-1' } }));
+		expect(result).toMatchObject({ refused: true });
+	});
+
+	it('refuse still sends the PSU back after a successful cancel when the payment cannot be read again', async () => {
+		vi.mocked(obp_requests.delete).mockResolvedValue(null);
+		vi.mocked(obp_requests.get).mockRejectedValue(new OBPRequestError(500, 'OBP-50000: boom'));
+		const result: any = await actions.refuse(event({ form: { paymentId: 'pay-1' } }));
+		expect(result).toMatchObject({ refused: true });
+	});
+
+	it('refuse shows the error and does not claim nothing was paid when the cancel fails', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
+		vi.mocked(obp_requests.delete).mockRejectedValue(new OBPRequestError(400, 'OBP-40018: cannot be cancelled'));
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		const result: any = await actions.refuse(event({ form: { paymentId: 'pay-1' }, s }));
+		expect(result.message).toContain('OBP-40018');
+		expect(result.refused).toBeUndefined();
+		expect(s.data.bgPaymentAuthorisation).toEqual({ paymentId: 'pay-1', authorisationId: 'auth-1' });
+	});
+
+	it('refuse does not claim the payment is cancelled when OBP-API asks for an authorisation of the cancel', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
+		vi.mocked(obp_requests.delete).mockResolvedValue({ transactionStatus: 'ACTC', _links: {} });
+		const result: any = await actions.refuse(event({ form: { paymentId: 'pay-1' } }));
+		expect(result.message).toMatch(/not cancelled/i);
+		expect(result.refused).toBeUndefined();
+	});
+
+	it('confirm forgets the authorisation and sends the PSU to the Nok address when SCA failed', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue(lodgedPayment);
+		vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus: 'failed' });
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		await expect(actions.confirm(event({ form: { paymentId: 'pay-1', otp: '123' }, s }))).rejects.toMatchObject({
+			status: 303,
+			location: 'https://hola.example/bg-payment-refused'
+		});
+		expect(s.data.bgPaymentAuthorisation).toBeUndefined();
+	});
+
+	it('confirm shows a final failure when SCA failed and the TPP left no address', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, _links: {} });
+		vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus: 'failed' });
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		const result: any = await actions.confirm(event({ form: { paymentId: 'pay-1', otp: '123' }, s }));
+		expect(result).toMatchObject({ failed: true });
+		expect(s.data.bgPaymentAuthorisation).toBeUndefined();
+	});
+
+	it('confirm treats a payment that is already executed as done, as after a second submission', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, transactionStatus: 'ACCP' });
+		// The first submission already forgot the authorisation.
+		await expect(actions.confirm(event({ form: { paymentId: 'pay-1', otp: '123' } }))).rejects.toMatchObject({
+			status: 303,
+			location: 'https://hola.example/bg-payment-return'
+		});
+		expect(obp_requests.put).not.toHaveBeenCalled();
+	});
+
+	it('confirm does not send the code for a payment that is no longer waiting', async () => {
+		vi.mocked(obp_requests.get).mockResolvedValue({ ...lodgedPayment, transactionStatus: 'REJECTED' });
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		const result: any = await actions.confirm(event({ form: { paymentId: 'pay-1', otp: '123' }, s }));
+		expect(result.message).toMatch(/REJECTED/);
+		expect(obp_requests.put).not.toHaveBeenCalled();
+	});
+
+	it('confirm reports success after finalised even when the payment cannot be read', async () => {
+		vi.mocked(obp_requests.get).mockRejectedValue(new OBPRequestError(500, 'OBP-50000: boom'));
+		vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus: 'finalised' });
+		const s = session({ oauth: { access_token: 'psu-token' }, bgPaymentAuthorisation: { paymentId: 'pay-1', authorisationId: 'auth-1' } });
+		const result: any = await actions.confirm(event({ form: { paymentId: 'pay-1', otp: '123' }, s }));
+		expect(result).toMatchObject({ done: true });
+		expect(s.data.bgPaymentAuthorisation).toBeUndefined();
 	});
 });
