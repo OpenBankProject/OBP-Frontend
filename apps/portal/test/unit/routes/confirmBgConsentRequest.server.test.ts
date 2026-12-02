@@ -31,7 +31,7 @@ const privateEnv = vi.hoisted(() => ({}) as Record<string, string | undefined>);
 vi.mock('$env/dynamic/private', () => ({ env: privateEnv }));
 
 import { obp_requests } from '$lib/obp/requests';
-import { actions } from '$lib/../routes/(protected)/confirm-bg-consent-request/+page.server';
+import { actions, load } from '$lib/../routes/(protected)/confirm-bg-consent-request/+page.server';
 
 const CONSENT_ID = 'c0ffee00-0000-4000-8000-000000000001';
 const IBAN_A = 'DE02370400440532013111';
@@ -257,5 +257,50 @@ describe('confirm-bg-consent-request deny action', () => {
 		const result = await actions.deny(event([['consentId', CONSENT_ID]]));
 		expect(result).toEqual({ message: 'Cannot refuse this consent: it names no bank.' });
 		expect(obp_requests.put).not.toHaveBeenCalled();
+	});
+});
+
+describe('confirm-bg-consent-request load', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	function loadEvent() {
+		return {
+			url: new URL(
+				`https://portal.example.com/confirm-bg-consent-request?CONSENT_ID=${CONSENT_ID}`
+			),
+			locals: { session: { data: { oauth: { access_token: 'psu-token' } } } }
+		} as never;
+	}
+
+	function routeLoadGets(consent: unknown) {
+		vi.mocked(obp_requests.get).mockImplementation(async (path: string) => {
+			if (path === `/obp/v5.1.0/user/current/consents/${CONSENT_ID}`) return consent;
+			if (path === '/obp/v5.1.0/my/accounts') return myAccounts;
+			if (path === '/obp/v5.1.0/management/consumers/tpp') return { app_name: 'Example TPP' };
+			throw new Error(`unexpected GET ${path}`);
+		});
+	}
+
+	it.each(['availableAccounts', 'availableAccountsWithBalance', 'allPsd2'])(
+		'names the %s scope and lists every account of the PSU',
+		async (key) => {
+			routeLoadGets(consentWith({ access: { [key]: 'allAccounts' }, views: [] }));
+
+			const data = await load(loadEvent());
+			expect(data).toMatchObject({
+				globalScope: { key, value: 'allAccounts' },
+				needsAccountSelection: false,
+				preSelectedIbans: [IBAN_A, IBAN_B]
+			});
+		}
+	);
+
+	it('has no global scope for a consent that names its accounts', async () => {
+		routeLoadGets(namedConsent);
+
+		const data = await load(loadEvent());
+		expect(data).toMatchObject({ globalScope: null, preSelectedIbans: [IBAN_A] });
 	});
 });
