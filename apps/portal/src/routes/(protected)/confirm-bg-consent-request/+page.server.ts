@@ -25,8 +25,10 @@ import type { OBPBGConsentAccess } from '$lib/obp/types';
 import { env } from '$env/dynamic/private';
 import { decodeJwtPayload, tppRedirectsOf } from '$lib/server/bgConsentRedirects';
 import {
+	type GlobalScope,
 	bankOfferedSelection,
 	consentBankIdOf,
+	globalScopeOf,
 	needsPsuAccountSelection,
 	psuIbanAccountsOf
 } from '$lib/server/bgConsentAccess';
@@ -43,7 +45,7 @@ export async function load(event: RequestEvent) {
 		consumerName: '',
 		userIbans: [] as any[],
 		needsAccountSelection: false,
-		allAccountsRequested: false,
+		globalScope: null as GlobalScope | null,
 		hasAccountAccess: false,
 		hasBalanceAccess: false,
 		hasTransactionAccess: false,
@@ -96,13 +98,15 @@ export async function load(event: RequestEvent) {
 		const userIbans = psuIbanAccountsOf(userAccounts);
 
 		const needsAccountSelection = needsPsuAccountSelection(access);
-		const allAccountsRequested = access.availableAccounts === 'allAccounts';
+		// availableAccounts, availableAccountsWithBalance or allPsd2: OBP-API binds it to the PSU's
+		// own accounts at SCA, so the page lists them all.
+		const globalScope = globalScopeOf(access);
 		const hasAccountAccess = !!access.accounts;
 		const hasBalanceAccess = !!access.balances;
 		const hasTransactionAccess = !!access.transactions;
 
 		let preSelectedIbans: string[] = [];
-		if (allAccountsRequested) {
+		if (globalScope) {
 			preSelectedIbans = userIbans.map((a: any) => a.iban);
 		} else if (!needsAccountSelection) {
 			// Every IBAN the consent names, whichever list it is in: a consent for balances only
@@ -122,7 +126,7 @@ export async function load(event: RequestEvent) {
 			consumerName,
 			userIbans,
 			needsAccountSelection,
-			allAccountsRequested,
+			globalScope,
 			hasAccountAccess,
 			hasBalanceAccess,
 			hasTransactionAccess,

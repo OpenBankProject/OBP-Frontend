@@ -48,10 +48,22 @@ export function normaliseIban(iban: string | null | undefined): string {
 	return (iban ?? '').replace(/\s+/g, '').toUpperCase();
 }
 
+/** A global scope a consent asks for, e.g. `{ key: 'allPsd2', value: 'allAccounts' }`. */
+export interface GlobalScope {
+	key: (typeof GLOBAL_SCOPE_KEYS)[number];
+	value: string;
+}
+
+/** The global scope the consent asks for, or null when it asks for none. */
+export function globalScopeOf(access: OBPBGConsentAccess | null | undefined): GlobalScope | null {
+	const a = (access ?? {}) as Record<string, unknown>;
+	const key = GLOBAL_SCOPE_KEYS.find((k) => typeof a[k] === 'string' && (a[k] as string) !== '');
+	return key ? { key, value: a[key] as string } : null;
+}
+
 /** True when the consent asks for a global scope that OBP-API binds itself at SCA. */
 export function hasGlobalScope(access: OBPBGConsentAccess | null | undefined): boolean {
-	const a = (access ?? {}) as Record<string, unknown>;
-	return GLOBAL_SCOPE_KEYS.some((key) => typeof a[key] === 'string' && (a[key] as string) !== '');
+	return globalScopeOf(access) !== null;
 }
 
 /**

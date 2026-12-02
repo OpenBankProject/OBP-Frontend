@@ -17,6 +17,24 @@
 -->
 <script lang="ts">
 	let { data, form } = $props();
+
+	// A bank-offered consent needs at least one account to pick before it can be confirmed.
+	const canConfirm = $derived(!data.needsAccountSelection || data.userIbans.length > 0);
+
+	const scopeSummaries: Record<string, string> = {
+		availableAccounts: 'Access is requested to the list of all your accounts.',
+		availableAccountsWithBalance:
+			'Access is requested to the list of all your accounts, with their balances.',
+		allPsd2: 'Access is requested to the details, balances and transactions of all your accounts.'
+	};
+	const scopeSummary = $derived(
+		data.globalScope
+			? (scopeSummaries[data.globalScope.key] ?? 'Access is requested for all your accounts.') +
+					(data.globalScope.value === 'allAccountsWithOwnerName'
+						? " This includes the name of each account's owner."
+						: '')
+			: ''
+	);
 </script>
 
 <div class="mx-auto max-w-2xl p-8">
@@ -107,11 +125,16 @@
 						</div>
 					</form>
 				</div>
-			{:else if data.allAccountsRequested}
-				<div class="mb-6 rounded-lg p-4 ui-tone-info">
-					<p class="text-sm ui-link">
-						Access is requested for all your accounts.
+			{:else if data.needsAccountSelection}
+				<div class="mb-6 rounded-lg border p-4 ui-tone-error" data-testid="no-accounts-to-select">
+					<p class="text-sm ui-text-error">
+						This application asks you to choose the accounts it may see, but we found no account
+						with an IBAN to choose from. You cannot confirm this request; you can deny it.
 					</p>
+				</div>
+			{:else if data.globalScope}
+				<div class="mb-6 rounded-lg p-4 ui-tone-info" data-testid="global-scope-summary">
+					<p class="text-sm ui-link">{scopeSummary}</p>
 				</div>
 			{:else if data.preSelectedIbans.length > 0}
 				<div class="mb-6 rounded-lg p-6 shadow-md ui-card">
@@ -128,20 +151,31 @@
 
 			<!-- Actions -->
 			<div class="flex gap-4">
-				{#if data.needsAccountSelection}
-					<button type="submit" form="confirmForm" class="btn preset-filled-primary-500 flex-1">
+				{#if data.needsAccountSelection && canConfirm}
+					<button
+						type="submit"
+						form="confirmForm"
+						class="btn preset-filled-primary-500 flex-1"
+						data-testid="confirm-consent"
+					>
 						Confirm
 					</button>
-				{:else}
+				{:else if canConfirm}
 					<form method="post" action="?/confirm" class="flex-1">
 						<input type="hidden" name="consentId" value={data.consentId} />
-						<button type="submit" class="btn preset-filled-primary-500 w-full">Confirm</button>
+						<button
+							type="submit"
+							class="btn preset-filled-primary-500 w-full"
+							data-testid="confirm-consent">Confirm</button
+						>
 					</form>
 				{/if}
 
 				<form method="post" action="?/deny" class="flex-1">
 					<input type="hidden" name="consentId" value={data.consentId} />
-					<button type="submit" class="btn preset-filled-error-500 w-full">Deny</button>
+					<button type="submit" class="btn preset-filled-error-500 w-full" data-testid="deny-consent"
+						>Deny</button
+					>
 				</form>
 			</div>
 	</div>
