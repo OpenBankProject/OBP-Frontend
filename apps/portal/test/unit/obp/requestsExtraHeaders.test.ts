@@ -52,6 +52,24 @@ describe('obp_requests extra headers', () => {
 		}
 	);
 
+	it('delete sends the extra headers along with the token', async () => {
+		const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+		vi.stubGlobal('fetch', fetchMock);
+
+		await obp_requests.delete('/berlin-group/v1.3/payments/sepa-credit-transfers/p1', 'tok', {
+			'X-Request-ID': 'a3b1c2d4-0000-4000-8000-000000000000'
+		});
+
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe('https://api.example/berlin-group/v1.3/payments/sepa-credit-transfers/p1');
+		expect(init.method).toBe('DELETE');
+		expect(init.headers).toMatchObject({
+			'X-Request-ID': 'a3b1c2d4-0000-4000-8000-000000000000',
+			Authorization: 'Bearer tok',
+			'Content-Type': 'application/json'
+		});
+	});
+
 	it('cannot override the token or the content type through extra headers', async () => {
 		const fetchMock = vi.fn().mockResolvedValue(okResponse({}));
 		vi.stubGlobal('fetch', fetchMock);

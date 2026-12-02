@@ -170,10 +170,16 @@ class OBPRequests {
 		return data;
 	}
 
-	async delete(endpoint: string, accessToken?: string): Promise<any> {
+	/** `extraHeaders` are added to the request, e.g. the X-Request-ID that Berlin Group calls require. */
+	async delete(
+		endpoint: string,
+		accessToken?: string,
+		extraHeaders: Record<string, string> = {}
+	): Promise<any> {
 		logger.debug('DELETE', endpoint);
 		const url = `${this.base_url}${endpoint}`;
 		const headers: Record<string, string> = {
+			...extraHeaders,
 			'Content-Type': 'application/json'
 		};
 		if (accessToken) {
@@ -341,7 +347,7 @@ export const obp_requests = {
 		return this.instance.patch(endpoint, data, accessToken);
 	},
 
-	delete: function (endpoint: string, accessToken?: string) {
-		return this.instance.delete(endpoint, accessToken);
+	delete: function (endpoint: string, accessToken?: string, extraHeaders?: Record<string, string>) {
+		return this.instance.delete(endpoint, accessToken, extraHeaders);
 	}
 };
