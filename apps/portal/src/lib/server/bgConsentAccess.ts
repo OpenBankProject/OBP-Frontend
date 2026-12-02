@@ -124,8 +124,10 @@ export function bankOfferedSelection(
 
 	// The IBAN as the bank records it, not as it was typed into the form.
 	const ibanObjects = chosen.map((account) => ({ iban: account!.iban }));
-	const result: Record<string, { iban: string }[]> = { accounts: ibanObjects };
-	if (Array.isArray(access.balances)) result.balances = ibanObjects;
-	if (Array.isArray(access.transactions)) result.transactions = ibanObjects;
+	// Only the lists the consent has: OBP-API refuses one it does not have (OBP-35063).
+	const result: Record<string, { iban: string }[]> = {};
+	for (const key of LIST_KEYS) {
+		if (Array.isArray(access[key])) result[key] = ibanObjects;
+	}
 	return { ok: true, bankId: banks[0], access: result };
 }

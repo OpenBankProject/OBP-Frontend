@@ -152,6 +152,16 @@ describe('bankOfferedSelection', () => {
 		});
 	});
 
+	it('leaves out `accounts` when the consent has no accounts list', () => {
+		// OBP-API refuses a list the consent does not have (OBP-35063).
+		const result = bankOfferedSelection({ balances: [], transactions: [] }, [IBAN_A], psuAccounts);
+		expect(result).toEqual({
+			ok: true,
+			bankId: 'bank-1',
+			access: { balances: [{ iban: IBAN_A }], transactions: [{ iban: IBAN_A }] }
+		});
+	});
+
 	it('matches IBANs regardless of spacing and case, and de-duplicates', () => {
 		const result = bankOfferedSelection(
 			{ accounts: [] },
