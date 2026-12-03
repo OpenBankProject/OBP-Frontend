@@ -35,6 +35,8 @@ describe('status lights', () => {
 		expect(downComponents(degraded)).toEqual(['mcp']);
 		const badKey = { overall: 'degraded', components: { obp: up, llm: { up: false, detail: 'the API key is a placeholder' } } };
 		expect(servicesHint(badKey)).toBe('Part of Opey is not working: its AI model (the API key is a placeholder).');
+		const badKeyWithModel = { overall: 'degraded', components: { obp: up, llm: { up: false, detail: 'invalid x-api-key', model: 'claude-sonnet-5-5' } } };
+		expect(servicesHint(badKeyWithModel)).toBe('Part of Opey is not working: its AI model (invalid x-api-key). Opey uses the AI model claude-sonnet-5-5.');
 	});
 
 	it('shows the session green only when it is what the User should have', () => {

@@ -32,10 +32,10 @@ import { getContext, setContext } from 'svelte';
 
 export type Light = 'green' | 'amber' | 'red';
 
-/** Plain colours, not theme colours, so the three states look different in every theme. */
+/** The theme's success, warning and error colours: themeable, and the three states still look different (green, amber, red) in every theme. Not primary, which some themes make near white. */
 export const LIGHT_CLASS: Record<Light, string> = {
-	green: 'preset-filled-primary-500',
-	amber: 'preset-filled-primary-500',
+	green: 'preset-filled-success-500',
+	amber: 'preset-filled-warning-500',
 	red: 'preset-filled-error-500'
 };
 
@@ -142,7 +142,8 @@ export function servicesHint(status: OpeyServiceStatus | null): string {
 		const label = COMPONENT_NAMES[name] ?? name;
 		return typeof detail === 'string' && detail ? `${label} (${detail})` : label;
 	});
-	return down.length ? `Part of Opey is not working: ${down.join(', ')}.` : 'Opey reports a problem.';
+	const model = modelSentence(modelInUse(status));  // which model, also when something is wrong (e.g. its API key)
+	return down.length ? `Part of Opey is not working: ${down.join(', ')}.${model}` : `Opey reports a problem.${model}`;
 }
 
 export function sessionHint(input: SessionLightInput, error?: string | null): string {
