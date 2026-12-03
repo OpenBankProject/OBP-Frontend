@@ -29,6 +29,7 @@ import type { OBPConsentInfo } from "@obp/shared/obp";
 import { env } from "$env/dynamic/private";
 import { env as publicEnv } from "$env/dynamic/public";
 import { obp_requests } from "$lib/obp/requests";
+import { validExternalLinks } from "$lib/server/externalLinks";
 
 
 export interface RootLayoutData {
@@ -100,28 +101,26 @@ export async function load(event: ServerLoadEvent) {
 
   let data: Partial<RootLayoutData> = {};
 
-  let externalLinks = {
-    API_EXPLORER_URL:
-      env.API_EXPLORER_URL ||
-      "https://apiexplorer-ii-sandbox.openbankproject.com",
-    SUBSCRIPTIONS_URL: publicEnv.PUBLIC_SUBSCRIPTIONS_URL,
-    PORTAL_URL: publicEnv.PUBLIC_PORTAL_URL || "http://localhost:5174",
-  };
-
-  // Filter out undefined/null values and warn about missing ones
+  // Keep set links; a missing variable is warned about once, by its real name
   logger.info("📋 Processing external links configuration");
-  const validExternalLinks: Record<string, string> = {};
-  Object.entries(externalLinks).forEach(([name, url]) => {
-    if (!url) {
-      logger.warn(
-        `Environment variable ${name} is not set, it will not show up in the menu.`,
-      );
-    } else {
-      validExternalLinks[name] = url;
-    }
+  const externalLinks = validExternalLinks({
+    API_EXPLORER_URL: {
+      variable: "API_EXPLORER_URL",
+      url:
+        env.API_EXPLORER_URL ||
+        "https://apiexplorer-ii-sandbox.openbankproject.com",
+    },
+    SUBSCRIPTIONS_URL: {
+      variable: "PUBLIC_SUBSCRIPTIONS_URL",
+      url: publicEnv.PUBLIC_SUBSCRIPTIONS_URL,
+    },
+    PORTAL_URL: {
+      variable: "PUBLIC_PORTAL_URL",
+      url: publicEnv.PUBLIC_PORTAL_URL || "http://localhost:5174",
+    },
   });
   logger.info(
-    `✅ External links processed: ${Object.keys(validExternalLinks).length} links configured`,
+    `✅ External links processed: ${Object.keys(externalLinks).length} links configured`,
   );
 
   // Get information about the user from the session if they are logged in
@@ -182,7 +181,7 @@ export async function load(event: ServerLoadEvent) {
 
   return {
     ...data,
-    externalLinks: validExternalLinks,
+    externalLinks,
     userEntitlements,
     jitEnabled,
   } as RootLayoutData;
