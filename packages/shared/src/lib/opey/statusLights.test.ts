@@ -16,7 +16,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import { describe, expect, it } from 'vitest';
-import { connectionLight, downComponents, servicesHint, servicesLight, sessionLight } from './statusLights';
+import { connectionLight, downComponents, modelInUse, servicesHint, servicesLight, sessionLight } from './statusLights';
 
 describe('status lights', () => {
 	it('shows a connection green only when healthy', () => {
@@ -43,5 +43,31 @@ describe('status lights', () => {
 		expect(sessionLight({ status: 'ready', isAuthenticated: true, userAuthenticated: true })).toBe('green');
 		expect(sessionLight({ status: 'ready', isAuthenticated: false, userAuthenticated: true })).toBe('red');
 		expect(sessionLight({ status: 'ready', isAuthenticated: false, userAuthenticated: false })).toBe('green');
+	});
+
+	it('names the AI model Opey uses, and why when it is not the configured one', () => {
+		const up = { up: true };
+		const withModel = (llm: Record<string, unknown>) => ({
+			overall: 'ok',
+			components: { obp: up, redis: up, checkpointer: up, mcp: up, llm: { up: true, ...llm } }
+		});
+		const usual = withModel({ model: 'claude-sonnet-5-5', configured_model: 'claude-sonnet-5.5', model_fallback: false });
+		expect(modelInUse(usual)).toEqual({ model: 'claude-sonnet-5-5', configured: 'claude-sonnet-5.5', fallback: false, detail: null });
+		expect(servicesHint(usual)).toContain('Opey uses the AI model claude-sonnet-5-5.');
+
+		const moved = withModel({
+			model: 'claude-sonnet-6',
+			configured_model: 'claude-sonnet-5.5',
+			model_fallback: true,
+			model_detail: 'anthropic no longer offers claude-sonnet-5-5'
+		});
+		expect(modelInUse(moved)?.fallback).toBe(true);
+		expect(servicesHint(moved)).toContain(
+			'Opey uses the AI model claude-sonnet-6 instead of claude-sonnet-5.5, because anthropic no longer offers claude-sonnet-5-5.'
+		);
+
+		// An Opey too old to report its model
+		expect(modelInUse(withModel({}))).toBeNull();
+		expect(modelInUse(null)).toBeNull();
 	});
 });

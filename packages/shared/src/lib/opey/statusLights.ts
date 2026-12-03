@@ -104,10 +104,38 @@ export function browserHint(light: Light, error?: string | null): string {
 	return withError('Your browser cannot reach Opey through this website.', error);
 }
 
+/** The AI model Opey uses, from its /status: the model, whether it is the one Opey was set to use, and why not. */
+export interface OpeyModelInUse {
+	model: string;
+	configured: string | null;
+	fallback: boolean;
+	detail: string | null;
+}
+
+export function modelInUse(status: OpeyServiceStatus | null): OpeyModelInUse | null {
+	const llm = status?.components?.llm;
+	if (!llm || typeof llm.model !== 'string' || !llm.model) return null;
+	return {
+		model: llm.model,
+		configured: typeof llm.configured_model === 'string' ? llm.configured_model : null,
+		fallback: llm.model_fallback === true,
+		detail: typeof llm.model_detail === 'string' ? llm.model_detail : null
+	};
+}
+
+/** One sentence on the model, for the hints: which it is, and why it is not the configured one when it is not. */
+export function modelSentence(model: OpeyModelInUse | null): string {
+	if (!model) return '';
+	if (!model.fallback) return ` Opey uses the AI model ${model.model}.`;
+	const why = model.detail ? `, because ${model.detail}` : '';
+	return ` Opey uses the AI model ${model.model} instead of ${model.configured ?? 'the one it was set to use'}${why}.`;
+}
+
 export function servicesHint(status: OpeyServiceStatus | null): string {
 	const light = servicesLight(status);
 	if (light === 'amber') return 'Waiting for Opey to report how its parts are doing…';
-	if (light === 'green') return 'All of Opey is working: OBP-API, Redis, its conversation store, OBP-MCP (its tools) and its AI model.';
+	if (light === 'green')
+		return `All of Opey is working: OBP-API, Redis, its conversation store, OBP-MCP (its tools) and its AI model.${modelSentence(modelInUse(status))}`;
 	// Each part that is down, with Opey's reason when it gives one (e.g. "the API key is a placeholder").
 	const down = downComponents(status).map((name) => {
 		const detail = status?.components?.[name]?.detail;

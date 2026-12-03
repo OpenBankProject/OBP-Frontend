@@ -39,6 +39,7 @@
 		LIGHT_CLASS,
 		connectionLight,
 		servicesLight,
+		modelInUse,
 		sessionLight,
 		serverHint,
 		browserHint,
@@ -607,6 +608,8 @@
 	let serverLight: Light = $derived(connectionLight(serverConnectionStatus));
 	let browserLight: Light = $derived(connectionLight(browserConnectionStatus));
 	let opeyServicesLight: Light = $derived(servicesLight(opeyServiceStatus));
+	// The AI model Opey uses, shown beside the lights, so it is always clear which model answers
+	let opeyModel = $derived(modelInUse(opeyServiceStatus));
 	let sessionInput = $derived({ status: session.status, isAuthenticated: session.isAuthenticated, userAuthenticated });
 	let opeySessionLight: Light = $derived(sessionLight(sessionInput));
 	// The words shown when hovering over each light.
@@ -1058,6 +1061,13 @@
 			{@render pip('auth', 'Opey session', opeySessionLight, userAuthenticated ? statusLinks.consents : statusLinks.status)}
 			{#if obpMcpAuthMode}
 				<span class="ms-1 rounded-full px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide ui-tone-info" data-testid="obp-mcp-auth-mode">{obpMcpAuthMode}</span>
+			{/if}
+			{#if opeyModel}
+				<span
+					class="ms-1 rounded-full px-2 py-0.5 text-[10px] font-mono tracking-wide {opeyModel.fallback ? 'ui-tone-warning' : 'ui-tone-info'}"
+					data-testid="opey-model"
+					data-fallback={opeyModel.fallback}>{opeyModel.model}</span
+				>
 			{/if}
 		</div>
 		{#if hoveredLight}
