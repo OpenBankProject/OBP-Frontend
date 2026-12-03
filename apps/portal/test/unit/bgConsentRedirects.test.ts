@@ -26,6 +26,21 @@ function consentWithHeaders(headers: Record<string, string>) {
 }
 
 describe('tppRedirectsOf', () => {
+	it('matches the header names case-insensitively', () => {
+		const lower = tppRedirectsOf(
+			consentWithHeaders({
+				'tpp-redirect-uri': 'https://tpp.example.com/ok',
+				'tpp-nok-redirect-uri': 'https://tpp.example.com/nok'
+			})
+		);
+		expect(lower.tppRedirectUri).toBe('https://tpp.example.com/ok');
+		expect(lower.nokRedirectUri).toBe('https://tpp.example.com/nok');
+
+		const titleCase = tppRedirectsOf(consentWithHeaders({ 'Tpp-Redirect-Uri': 'https://tpp.example.com/ok' }));
+		expect(titleCase.tppRedirectUri).toBe('https://tpp.example.com/ok');
+		expect(titleCase.nokRedirectUri).toBe('https://tpp.example.com/ok');
+	});
+
 	it('reads both addresses from the consent', () => {
 		const redirects = tppRedirectsOf(consentWithHeaders({
 			'TPP-Redirect-URI': 'https://tpp.example/ok',

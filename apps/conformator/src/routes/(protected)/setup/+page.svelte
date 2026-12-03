@@ -164,7 +164,7 @@
 				{#if data.groups.some((g) => !g.set_up)}Some staff Groups are not set up in OBP-API yet.{:else}Some staff Groups do not have Conformator's current Roles.{/if}
 				An administrator sets them up here. This needs the Roles to read, create and update Groups, and to add users to and remove users from them. Hold them at the central space for Conformator Staff, and at SYS for Conformator Administrators.
 			</p>
-			<form method="POST" action="?/groups" class="mt-2"><button class="btn btn-sm preset-filled">Set up the staff Groups</button></form>
+			<form method="POST" action="?/groups" class="mt-2"><button class="btn btn-sm preset-filled-primary-500">Set up the staff Groups</button></form>
 		</div>
 	{/if}
 	{#if form?.groupSteps}

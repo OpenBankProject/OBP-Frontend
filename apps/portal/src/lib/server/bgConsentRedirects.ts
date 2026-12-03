@@ -54,7 +54,11 @@ export function decodeJwtPayload(jwt: string | null | undefined): any {
 export function tppRedirectsOf(consent: { jwt?: string } | null | undefined): TppRedirects {
 	const requestHeaders: any[] = decodeJwtPayload(consent?.jwt).request_headers || [];
 	const headerValue = (wanted: string): string => {
-		const match = requestHeaders.find((header: any) => header?.name === wanted);
+		// Header names are case-insensitive, and OBP keeps them as the TPP sent them: an HTTP/2
+		// client sends them lower-case, others as `Tpp-Redirect-Uri` or `TPP-Redirect-URI`.
+		const match = requestHeaders.find(
+			(header: any) => typeof header?.name === 'string' && header.name.toLowerCase() === wanted.toLowerCase()
+		);
 		return (match?.values?.[0] ?? '').trim();
 	};
 	const allowedOrEmpty = (value: string): string => (value && externalRedirectProblem(value) === null ? value : '');
