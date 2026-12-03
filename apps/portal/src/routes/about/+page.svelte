@@ -21,6 +21,10 @@
 
 	let htmlContent = $state('');
 
+	// OBP-API's App Directory: every app of this OBP instance, with their status links.
+	// OBP-API's root sends browsers to the Portal, so the directory is at /apps.
+	const appDirectoryUrl = env.PUBLIC_OBP_BASE_URL ? `${env.PUBLIC_OBP_BASE_URL.replace(/\/+$/, '')}/apps` : '';
+
 	function formatBuildTime(isoString: string): string {
 		try {
 			const date = new Date(isoString);
@@ -31,13 +35,7 @@
 	}
 
 	// Default markdown content if environment variable is not set
-	const defaultMarkdown = `# About OBP Portal
-
-## What is OBP Portal?
-
-The Open Bank Project (OBP) Portal is a comprehensive developer portal that provides access to banking APIs and tools for building financial applications. It serves as the gateway for developers, fintech companies, and financial institutions to explore, integrate, and leverage open banking capabilities.
-
-## About Open Bank Project
+	const defaultMarkdown = `## About Open Bank Project
 
 The Open Bank Project is an open source API and App store for banks that empowers financial institutions to securely and rapidly enhance their digital offerings using an ecosystem of 3rd party applications and services. The project provides a RESTful API that allows developers to build financial applications on top of banking data.`;
 
@@ -66,17 +64,14 @@ The Open Bank Project is an open source API and App store for banks that empower
 
 <div class="flex flex-col space-y-6 p-4">
 	<div class="mx-auto w-full max-w-4xl">
-		{#if htmlContent}
-			<div class="prose prose-lg max-w-none dark:prose-invert">
-				{@html htmlContent}
-			</div>
-		{:else}
-			<div class="flex items-center justify-center py-8">
-				<p class="ui-muted">Loading...</p>
-			</div>
-		{/if}
+		<h1 class="h2" data-testid="about-title">About OBP Portal</h1>
 
-		<!-- Rendered outside the markdown so it survives PUBLIC_ABOUT_TEXT overrides -->
+		<!-- The TL;DR and the links are outside the markdown, so they stay when PUBLIC_ABOUT_TEXT replaces it -->
+		<h2 class="h3 mt-8" data-testid="tldr-title">TL;DR</h2>
+		<p class="mt-4" data-testid="tldr-text">
+			Welcome to the Open Bank Project Portal. Here you can register an app to get credentials and find its other apps in the App Directory.
+		</p>
+
 		<h2 class="h3 mt-8" data-testid="useful-links-title">Useful Links</h2>
 		<ul class="mt-4 list-disc space-y-2 pl-5">
 			<li>
@@ -99,6 +94,18 @@ The Open Bank Project is an open source API and App store for banks that empower
 				</a>
 				— browse, search and call every endpoint this instance serves
 			</li>
+			{#if appDirectoryUrl}
+				<li>
+					<a
+						href={appDirectoryUrl}
+						class="underline ui-text-brand"
+						data-testid="link-app-directory"
+					>
+						App Directory
+					</a>
+					— every app of this OBP instance, with links to their status
+				</li>
+			{/if}
 			<li>
 				<a
 					href="https://www.openbankproject.com"
@@ -134,9 +141,26 @@ The Open Bank Project is an open source API and App store for banks that empower
 			</li>
 		</ul>
 
+		{#if htmlContent}
+			<div class="prose prose-lg mt-8 max-w-none dark:prose-invert">
+				{@html htmlContent}
+			</div>
+		{:else}
+			<div class="flex items-center justify-center py-8">
+				<p class="ui-muted">Loading...</p>
+			</div>
+		{/if}
+
 		<h2 class="h3 mt-8" data-testid="license-title">License</h2>
 		<p class="mt-4">
-			This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+			This project is licensed under the AGPL-3.0 and commercial licences from
+			<a
+				href="https://www.tesobe.com"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="underline ui-text-brand"
+				data-testid="link-tesobe">TESOBE GmbH</a
+			>
 		</p>
 
 		<p class="mt-8 border-t pt-6 text-sm ui-muted ui-border">

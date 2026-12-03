@@ -1,5 +1,3 @@
-# About OBP Portal
-
 ## What is OBP Portal?
 
 The Open Bank Project (OBP) Portal is a comprehensive developer portal that provides access to banking APIs and tools for building financial applications. It serves as the gateway for developers, fintech companies, and financial institutions to explore, integrate, and leverage open banking capabilities.

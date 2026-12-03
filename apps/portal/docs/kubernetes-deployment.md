@@ -42,8 +42,6 @@ data:
   
   # About Page (for short content)
   PUBLIC_ABOUT_TEXT: |
-    # About Our Banking Portal
-    
     Welcome to our custom banking portal built on the Open Bank Project.
     
     ## Features
