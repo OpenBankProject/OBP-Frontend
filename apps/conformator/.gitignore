@@ -34,3 +34,7 @@ swark-output/
 .specstory
 .cursorindexingignore
 .npm-cache*.pem
+
+# End-to-end tests
+/e2e/.auth/
+/playwright-report/
