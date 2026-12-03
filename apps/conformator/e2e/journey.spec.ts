@@ -123,6 +123,8 @@ test.describe('Participant manager', () => {
 	test('US-11 manage the lifecycle', async ({ browser }) => {
 		const { page, context } = await openAs(browser, 'staff');
 		const decide = async (stage: string, reason: string) => {
+			// After the previous decision the page loads again; a form filled before it is live is cleared.
+			await page.waitForLoadState('networkidle');
 			await page.locator('select[name="stage"]').selectOption(stage);
 			await page.locator('textarea[name="reason"]').fill(reason);
 			await page.getByTestId('participant-decide').click();
