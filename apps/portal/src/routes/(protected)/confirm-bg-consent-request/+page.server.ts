@@ -24,6 +24,14 @@ import { OBPRequestError } from '@obp/shared/obp';
 import type { OBPBGConsentAccess } from '$lib/obp/types';
 import { env } from '$env/dynamic/private';
 import { decodeJwtPayload, tppRedirectsOf } from '$lib/server/bgConsentRedirects';
+import {
+	type GlobalScope,
+	bankOfferedSelection,
+	consentBankIdOf,
+	globalScopeOf,
+	needsPsuAccountSelection,
+	psuIbanAccountsOf
+} from '$lib/server/bgConsentAccess';
 
 export async function load(event: RequestEvent) {
 	const consentId = event.url.searchParams.get('CONSENT_ID');
@@ -37,7 +45,7 @@ export async function load(event: RequestEvent) {
 		consumerName: '',
 		userIbans: [] as any[],
 		needsAccountSelection: false,
-		allAccountsRequested: false,
+		globalScope: null as GlobalScope | null,
 		hasAccountAccess: false,
 		hasBalanceAccess: false,
 		hasTransactionAccess: false,
@@ -87,32 +95,27 @@ export async function load(event: RequestEvent) {
 			logger.warn('Could not fetch user accounts:', e);
 		}
 
-		const userIbans = userAccounts
-			.map((account: any) => {
-				const ibanRouting = (account.account_routings || []).find(
-					(r: any) => r.scheme === 'IBAN'
-				);
-				return {
-					accountId: account.id,
-					bankId: account.bank_id,
-					iban: ibanRouting?.address || '',
-					label: account.label || account.id
-				};
-			})
-			.filter((a: any) => a.iban);
+		const userIbans = psuIbanAccountsOf(userAccounts);
 
-		const needsAccountSelection =
-			Array.isArray(access.accounts) && access.accounts.length === 0;
-		const allAccountsRequested = access.availableAccounts === 'allAccounts';
+		const needsAccountSelection = needsPsuAccountSelection(access);
+		// availableAccounts, availableAccountsWithBalance or allPsd2: OBP-API binds it to the PSU's
+		// own accounts at SCA, so the page lists them all.
+		const globalScope = globalScopeOf(access);
 		const hasAccountAccess = !!access.accounts;
 		const hasBalanceAccess = !!access.balances;
 		const hasTransactionAccess = !!access.transactions;
 
 		let preSelectedIbans: string[] = [];
-		if (allAccountsRequested) {
+		if (globalScope) {
 			preSelectedIbans = userIbans.map((a: any) => a.iban);
-		} else if (!needsAccountSelection && Array.isArray(access.accounts)) {
-			preSelectedIbans = access.accounts.map((a: any) => a.iban);
+		} else if (!needsAccountSelection) {
+			// Every IBAN the consent names, whichever list it is in: a consent for balances only
+			// names its accounts in `balances`.
+			const named = [access.accounts, access.balances, access.transactions]
+				.flatMap((list) => (Array.isArray(list) ? list : []))
+				.map((a: any) => a?.iban)
+				.filter((iban: unknown): iban is string => typeof iban === 'string' && iban !== '');
+			preSelectedIbans = [...new Set(named)];
 		}
 
 		return {
@@ -123,7 +126,7 @@ export async function load(event: RequestEvent) {
 			consumerName,
 			userIbans,
 			needsAccountSelection,
-			allAccountsRequested,
+			globalScope,
 			hasAccountAccess,
 			hasBalanceAccess,
 			hasTransactionAccess,
@@ -139,47 +142,61 @@ export async function load(event: RequestEvent) {
 	}
 }
 
+/** The consent as the PSU may read it, with its decoded JWT payload. */
+async function fetchConsent(consentId: string, token: string) {
+	const consent = await obp_requests.get(`/obp/v5.1.0/user/current/consents/${consentId}`, token);
+	return { consent, jwtPayload: decodeJwtPayload(consent?.jwt) };
+}
+
 export const actions = {
 	confirm: async ({ request, locals }) => {
 		const formData = await request.formData();
 		const consentId = formData.get('consentId') as string;
 		const selectedIbans = formData.getAll('selectedIbans') as string[];
-		const hasBalanceAccess = formData.get('hasBalanceAccess') === 'true';
-		const hasTransactionAccess = formData.get('hasTransactionAccess') === 'true';
+
+		if (!consentId) {
+			return { message: 'Missing consent id.' };
+		}
 
 		const token = locals.session.data.oauth?.access_token;
 		if (!token) {
 			return { message: 'No access token found in session.' };
 		}
 
-		const defaultBankId = env.DEFAULT_BANK_ID;
-		if (!defaultBankId) {
-			logger.error('DEFAULT_BANK_ID environment variable is not set');
-			return { message: 'Server configuration error: DEFAULT_BANK_ID is not set.' };
-		}
-
 		try {
-			if (selectedIbans.length > 0) {
-				const ibanObjects = selectedIbans.map((iban) => ({ iban }));
-				const access: Record<string, { iban: string }[]> = {
-					accounts: ibanObjects
-				};
-				if (hasBalanceAccess) {
-					access.balances = ibanObjects;
-				}
-				if (hasTransactionAccess) {
-					access.transactions = ibanObjects;
+			// What the consent covers is read from the consent, not from the form. A consent that
+			// names its accounts, or asks for all of them, leaves nothing for the PSU to choose:
+			// OBP-API resolved the named IBANs when the TPP created it and checks them against the
+			// PSU's holdings when SCA starts, and it binds a global scope to the PSU's accounts when
+			// SCA succeeds. Rewriting the scope here would only let a posted form change what the
+			// TPP asked for, so any selection posted for such a consent is ignored.
+			const { jwtPayload } = await fetchConsent(consentId, token);
+			const access: OBPBGConsentAccess = jwtPayload.access || {};
+
+			if (needsPsuAccountSelection(access)) {
+				// Bank-offered consent: the PSU picks the accounts, and they must be the PSU's own.
+				const accountsResponse = await obp_requests.get('/obp/v5.1.0/my/accounts', token);
+				const selection = bankOfferedSelection(
+					access,
+					selectedIbans,
+					psuIbanAccountsOf(accountsResponse?.accounts)
+				);
+				if (!selection.ok) {
+					return { message: selection.message };
 				}
 
+				// Recorded on the PSU's own token, with no role: OBP-API checks again that the consent
+				// is bank offered and still waiting, and that the PSU holds every account, and takes
+				// the bank from the accounts.
 				await obp_requests.put(
-					`/obp/v5.1.0/management/banks/${defaultBankId}/consents/${consentId}/account-access`,
-					{ access },
+					`/obp/v7.0.0/my/consents/${encodeURIComponent(consentId)}/account-access`,
+					{ access: selection.access },
 					token
 				);
 				logger.info('Updated consent account access for consent:', consentId);
 			}
 
-			redirect(303, `/confirm-bg-consent-request-sca?CONSENT_ID=${consentId}`);
+			redirect(303, `/confirm-bg-consent-request-sca?CONSENT_ID=${encodeURIComponent(consentId)}`);
 		} catch (e) {
 			if (isRedirect(e)) throw e;
 			logger.error('Error confirming BG consent request:', e);
@@ -195,28 +212,34 @@ export const actions = {
 		const formData = await request.formData();
 		const consentId = formData.get('consentId') as string;
 
+		if (!consentId) {
+			return { message: 'Missing consent id.' };
+		}
+
 		const token = locals.session.data.oauth?.access_token;
 		if (!token) {
 			return { message: 'No access token found in session.' };
 		}
 
-		const defaultBankId = env.DEFAULT_BANK_ID;
-		if (!defaultBankId) {
-			logger.error('DEFAULT_BANK_ID environment variable is not set');
-			return { message: 'Server configuration error: DEFAULT_BANK_ID is not set.' };
-		}
-
 		try {
+			// Where the PSU goes after refusing comes from the consent itself, never from the form: a
+			// posted address would let whoever built the form choose the destination. The bank in the
+			// path is the consent's own; DEFAULT_BANK_ID is only a fallback for a consent that names
+			// no account yet.
+			const { consent, jwtPayload } = await fetchConsent(consentId, token);
+			const bankId = consentBankIdOf(jwtPayload) || env.DEFAULT_BANK_ID || '';
+			if (!bankId) {
+				logger.error(`Consent ${consentId} names no bank and DEFAULT_BANK_ID is not set`);
+				return { message: 'Cannot refuse this consent: it names no bank.' };
+			}
+
 			await obp_requests.put(
-				`/obp/v5.1.0/banks/${defaultBankId}/consents/${consentId}`,
+				`/obp/v5.1.0/banks/${encodeURIComponent(bankId)}/consents/${encodeURIComponent(consentId)}`,
 				{ status: 'REJECTED' },
 				token
 			);
 			logger.info('Consent rejected:', consentId);
 
-			// Where the PSU goes after refusing comes from the consent itself, never from the form: a
-			// posted address would let whoever built the form choose the destination.
-			const consent = await obp_requests.get(`/obp/v5.1.0/user/current/consents/${consentId}`, token);
 			const { nokRedirectUri } = tppRedirectsOf(consent);
 			if (nokRedirectUri) {
 				redirect(303, nokRedirectUri);

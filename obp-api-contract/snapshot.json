@@ -12443,10 +12443,10 @@
   },
   {
    "verb": "PUT",
-   "path": "/obp/v5.1.0/management/banks/BANK_ID/consents/CONSENT_ID/account-access",
-   "docs_from": "http://localhost:8080",
-   "operation_id": "OBPv5.1.0-updateConsentAccountAccessByConsentId",
-   "documented_path": "/obp/v5.1.0/management/banks/BANK_ID/consents/CONSENT_ID/account-access",
+   "path": "/obp/v7.0.0/my/consents/CONSENT_ID/account-access",
+   "docs_from": "https://api.obp.test:18443",
+   "operation_id": "OBPv7.0.0-updateMyConsentAccountAccess",
+   "documented_path": "/obp/v7.0.0/my/consents/CONSENT_ID/account-access",
    "fields": [
     "consent_id",
     "jwt",

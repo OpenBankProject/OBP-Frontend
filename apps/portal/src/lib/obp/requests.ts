@@ -64,10 +64,12 @@ class OBPRequests {
 		}
 	}
 
-	async get(endpoint: string, accessToken?: string): Promise<any> {
+	/** `extraHeaders` are added to the request, e.g. the X-Request-ID that Berlin Group calls require. */
+	async get(endpoint: string, accessToken?: string, extraHeaders: Record<string, string> = {}): Promise<any> {
 		logger.debug('GET', endpoint);
 		const url = `${this.base_url}${endpoint}`;
 		const headers: Record<string, string> = {
+			...extraHeaders,
 			'Content-Type': 'application/json'
 		};
 		if (accessToken) {
@@ -121,10 +123,17 @@ class OBPRequests {
 		return data;
 	}
 
-	async post(endpoint: string, body: any, accessToken?: string): Promise<any> {
+	/** `extraHeaders` are added to the request, e.g. the X-Request-ID that Berlin Group calls require. */
+	async post(
+		endpoint: string,
+		body: any,
+		accessToken?: string,
+		extraHeaders: Record<string, string> = {}
+	): Promise<any> {
 		logger.debug('POST', endpoint, redactForLog(body));
 		const url = `${this.base_url}${endpoint}`;
 		const headers: Record<string, string> = {
+			...extraHeaders,
 			'Content-Type': 'application/json'
 		};
 		if (accessToken) {
@@ -161,10 +170,16 @@ class OBPRequests {
 		return data;
 	}
 
-	async delete(endpoint: string, accessToken?: string): Promise<any> {
+	/** `extraHeaders` are added to the request, e.g. the X-Request-ID that Berlin Group calls require. */
+	async delete(
+		endpoint: string,
+		accessToken?: string,
+		extraHeaders: Record<string, string> = {}
+	): Promise<any> {
 		logger.debug('DELETE', endpoint);
 		const url = `${this.base_url}${endpoint}`;
 		const headers: Record<string, string> = {
+			...extraHeaders,
 			'Content-Type': 'application/json'
 		};
 		if (accessToken) {
@@ -210,10 +225,17 @@ class OBPRequests {
 		return data;
 	}
 
-	async put(endpoint: string, body: any, accessToken?: string): Promise<any> {
+	/** `extraHeaders` are added to the request, e.g. the X-Request-ID that Berlin Group calls require. */
+	async put(
+		endpoint: string,
+		body: any,
+		accessToken?: string,
+		extraHeaders: Record<string, string> = {}
+	): Promise<any> {
 		logger.debug('PUT', endpoint, redactForLog(body));
 		const url = `${this.base_url}${endpoint}`;
 		const headers: Record<string, string> = {
+			...extraHeaders,
 			'Content-Type': 'application/json'
 		};
 		if (accessToken) {
@@ -299,23 +321,33 @@ export const obp_requests = {
 		return obp_requests_instance;
 	},
 
-	get: function (endpoint: string, accessToken?: string) {
-		return this.instance.get(endpoint, accessToken);
+	get: function (endpoint: string, accessToken?: string, extraHeaders?: Record<string, string>) {
+		return this.instance.get(endpoint, accessToken, extraHeaders);
 	},
 
-	post: function (endpoint: string, data: any, accessToken?: string) {
-		return this.instance.post(endpoint, data, accessToken);
+	post: function (
+		endpoint: string,
+		data: any,
+		accessToken?: string,
+		extraHeaders?: Record<string, string>
+	) {
+		return this.instance.post(endpoint, data, accessToken, extraHeaders);
 	},
 
-	put: function (endpoint: string, data: any, accessToken?: string) {
-		return this.instance.put(endpoint, data, accessToken);
+	put: function (
+		endpoint: string,
+		data: any,
+		accessToken?: string,
+		extraHeaders?: Record<string, string>
+	) {
+		return this.instance.put(endpoint, data, accessToken, extraHeaders);
 	},
 
 	patch: function (endpoint: string, data: any, accessToken?: string) {
 		return this.instance.patch(endpoint, data, accessToken);
 	},
 
-	delete: function (endpoint: string, accessToken?: string) {
-		return this.instance.delete(endpoint, accessToken);
+	delete: function (endpoint: string, accessToken?: string, extraHeaders?: Record<string, string>) {
+		return this.instance.delete(endpoint, accessToken, extraHeaders);
 	}
 };

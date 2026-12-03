@@ -19,12 +19,21 @@ import { createLogger } from '@obp/shared/utils';
 const logger = createLogger('ConfirmBGConsentRequestSCA');
 import type { RequestEvent, Actions } from '@sveltejs/kit';
 import { redirect, isRedirect } from '@sveltejs/kit';
+import { randomUUID } from 'node:crypto';
 import { obp_requests } from '$lib/obp/requests';
 import { OBPRequestError } from '@obp/shared/obp';
 import type {
 	OBPBGStartConsentAuthorisation,
 	OBPBGConsentAuthorisationResult
 } from '$lib/obp/types';
+
+/**
+ * Headers every Berlin Group request carries: NextGenPSD2 makes X-Request-ID, a UUID identifying
+ * the request, mandatory, and OBP-API refuses a Berlin Group call without one (OBP-20253).
+ */
+function berlinGroupRequestHeaders(): Record<string, string> {
+	return { 'X-Request-ID': randomUUID() };
+}
 
 /**
  * Start a Berlin Group consent authorisation and remember which one this PSU is answering.
@@ -42,7 +51,8 @@ async function startAuthorisation(event: RequestEvent, consentId: string, token:
 	const startResponse: OBPBGStartConsentAuthorisation = await obp_requests.post(
 		`/berlin-group/v1.3/consents/${consentId}/authorisations`,
 		{ scaAuthenticationData: '' },
-		token
+		token,
+		berlinGroupRequestHeaders()
 	);
 	await event.locals.session.setData({
 		...event.locals.session.data,
@@ -157,7 +167,8 @@ export const actions = {
 			const response: OBPBGConsentAuthorisationResult = await obp_requests.put(
 				`/berlin-group/v1.3/consents/${consentId}/authorisations/${authorisationId}`,
 				{ scaAuthenticationData: otp },
-				token
+				token,
+				berlinGroupRequestHeaders()
 			);
 
 			if (response.scaStatus === 'valid') {
