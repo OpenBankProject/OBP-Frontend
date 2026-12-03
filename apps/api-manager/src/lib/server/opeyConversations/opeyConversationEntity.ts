@@ -46,7 +46,8 @@ export async function createOpeyConversationEntitiesIfNeeded(): Promise<boolean>
     const ok = await ensureSystemDynamicEntity(definition, deps);
     if (!ok) {
       allOk = false;
-      logger.warn(`'${definition.entity_name}' could not be ensured at startup; Opey conversations will not be recorded into it until it exists.`);
+      // the caller warns once and retries; this names the entity that failed
+      logger.debug(`'${definition.entity_name}' could not be ensured; Opey conversations will not be recorded into it until it exists.`);
     }
   }
   return allOk;
