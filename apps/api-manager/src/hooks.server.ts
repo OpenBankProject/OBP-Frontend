@@ -17,6 +17,7 @@
  */
 import '@obp/shared/server/monitoring/capture';
 import { requestTelemetry, startTelemetry } from '@obp/shared/server/monitoring';
+import { cachePolicy } from "@obp/shared/server/cache-policy";
 import { createLogger } from '@obp/shared/utils';
 const logger = createLogger("HooksServer");
 import type { Handle } from "@sveltejs/kit";
@@ -455,6 +456,8 @@ export const handle: Handle = sequence(
       prefix: "obp-api-manager-ii-session:",
     }),
   }),
+  // Signed-in pages are never cached; see the cache-policy module
+  cachePolicy,
   checkAuthorization,
   // add other handles here if needed
 );

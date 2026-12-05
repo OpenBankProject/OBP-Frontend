@@ -10,6 +10,7 @@ import { env } from '$env/dynamic/private';
 import { building, dev } from '$app/environment';
 import { env as publicEnv } from '$env/dynamic/public';
 import { requestTelemetry, startTelemetry } from '@obp/shared/server/monitoring';
+import { cachePolicy } from '@obp/shared/server/cache-policy';
 import { healthCheckRegistry, OIDCHealthCheckService } from '@obp/shared/health-check';
 import { RedisHealthCheckService } from '@obp/shared/server/health-check';
 import RedisStore from 'svelte-kit-connect-redis';
@@ -158,6 +159,8 @@ export const handle: Handle = sequence(
 			prefix: 'sandbox-populator-session:'
 		})
 	}),
+	// Signed-in pages are never cached; see the cache-policy module
+	cachePolicy,
 	checkSessionValidity,
 	checkAuthorization
 );

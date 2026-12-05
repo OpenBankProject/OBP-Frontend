@@ -17,6 +17,7 @@
  */
 import '@obp/shared/server/monitoring/capture';
 import { requestTelemetry, startTelemetry } from '@obp/shared/server/monitoring';
+import { cachePolicy } from '@obp/shared/server/cache-policy';
 import { consumerScopesCheck } from '$lib/server/consumerScopes';
 import { loginUrlReturningTo } from '$lib/server/auth/returnTo';
 import { createLogger, reloadPathAfterSessionEnds } from '@obp/shared/utils';
@@ -526,6 +527,8 @@ export const handle: Handle = sequence(
 			prefix: 'obp-portal-session:'
 		})
 	}),
+	// Signed-in pages are never cached; see the cache-policy module
+	cachePolicy,
 	checkSessionValidity,
 	checkAuthorization,
 	transformHTML

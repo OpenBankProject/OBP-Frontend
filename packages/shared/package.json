@@ -144,6 +144,10 @@
 			"types": "./src/lib/server/chat/index.ts",
 			"default": "./src/lib/server/chat/index.ts"
 		},
+		"./server/cache-policy": {
+			"types": "./src/lib/server/cache-policy/index.ts",
+			"default": "./src/lib/server/cache-policy/index.ts"
+		},
 		"./server/monitoring": {
 			"types": "./src/lib/server/monitoring/index.ts",
 			"default": "./src/lib/server/monitoring/index.ts"

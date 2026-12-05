@@ -17,6 +17,7 @@
  */
 import '@obp/shared/server/monitoring/capture';
 import { requestTelemetry, startTelemetry } from '@obp/shared/server/monitoring';
+import { cachePolicy } from '@obp/shared/server/cache-policy';
 import type { Handle } from '@sveltejs/kit';
 import { error, redirect } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
@@ -166,6 +167,8 @@ export const handle: Handle = sequence(
 			prefix: 'obp-cohort-session:'
 		})
 	}),
+	// Signed-in pages are never cached; see the cache-policy module
+	cachePolicy,
 	checkSessionValidity,
 	checkAuthorization
 );
