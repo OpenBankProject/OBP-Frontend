@@ -60,6 +60,7 @@ export class GrpcHealthCheckService extends HealthCheckService {
      */
     async performCheck(): Promise<void> {
         const startTime = performance.now();
+        const wasUnhealthy = this.getSnapshot().status === 'unhealthy';
         let client: grpc.Client;
         try {
             client = new grpc.Client(
@@ -89,17 +90,28 @@ export class GrpcHealthCheckService extends HealthCheckService {
                 status: 'healthy',
                 responseTimeMs
             });
-            logger.debug(
-                `gRPC health check for ${this.getName()} (${this.host}) succeeded in ${responseTimeMs} ms`
-            );
+            const okMessage = `gRPC health check for ${this.getName()} (${this.host}) succeeded in ${responseTimeMs} ms`;
+            // say so once when the service comes back, quietly otherwise
+            if (wasUnhealthy) {
+                logger.info(okMessage);
+            } else {
+                logger.debug(okMessage);
+            }
         } catch (error) {
             const responseTimeMs = Math.round(performance.now() - startTime);
+            const errorMessage = error instanceof Error ? error.message : String(error);
             this.state.setSnapshot({
                 status: 'unhealthy',
                 responseTimeMs,
-                error: error instanceof Error ? error.message : String(error)
+                error: errorMessage
             });
-            logger.error(`gRPC health check for ${this.getName()} (${this.host}) failed:`, error);
+            const failMessage = `gRPC health check for ${this.getName()} (${this.host}) failed: ${errorMessage}`;
+            // warn only when the service goes down, not on every poll while it stays down
+            if (wasUnhealthy) {
+                logger.debug(failMessage);
+            } else {
+                logger.warn(failMessage);
+            }
         } finally {
             client.close();
         }

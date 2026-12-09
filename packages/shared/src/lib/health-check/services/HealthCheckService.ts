@@ -160,7 +160,13 @@ export class HealthCheckService {
                 errorMessage = error.name === 'AbortError' ? 'Request timeout' : error.message;
             }
 
-            logger.error(`HealthCheckService for ${this.options.serviceName} failed: ${errorMessage} after ${responseTimeMs.toFixed(2)} ms`);
+            const failMessage = `HealthCheckService for ${this.options.serviceName} failed: ${errorMessage} after ${responseTimeMs.toFixed(2)} ms`;
+            // a failure already reported is logged quietly until the service recovers
+            if (this.getSnapshot().status === 'unhealthy') {
+                logger.debug(failMessage);
+            } else {
+                logger.warn(failMessage);
+            }
             this.state.setSnapshot({
                 service: this.options.serviceName,
                 status: 'unhealthy',
