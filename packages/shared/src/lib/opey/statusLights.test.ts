@@ -16,9 +16,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import { describe, expect, it } from 'vitest';
-import { connectionLight, downComponents, modelInUse, servicesHint, servicesLight, sessionLight } from './statusLights';
+import { colourClasses } from '../branding';
+import { LIGHT_CLASS, connectionLight, downComponents, modelInUse, servicesHint, servicesLight, sessionLight } from './statusLights';
 
 describe('status lights', () => {
+	it('draws green, amber and red with three different named status dots, so a theme picks their colours', () => {
+		const classes = Object.values(LIGHT_CLASS);
+		expect(classes).toEqual(['ui-dot-success', 'ui-dot-warning', 'ui-dot-error']);
+		expect(new Set(classes).size).toBe(3);
+		expect(colourClasses(classes.join(' '))).toEqual([]);
+	});
+
 	it('shows a connection green only when healthy', () => {
 		expect(connectionLight('healthy')).toBe('green');
 		expect(connectionLight('unknown')).toBe('amber');

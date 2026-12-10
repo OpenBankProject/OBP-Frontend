@@ -32,11 +32,11 @@ import { getContext, setContext } from 'svelte';
 
 export type Light = 'green' | 'amber' | 'red';
 
-/** The theme's success, warning and error colours: themeable, and the three states still look different (green, amber, red) in every theme. Not primary, which some themes make near white. */
+/** The status dots of styles.css, in the theme's success, warning and error colours: themeable, and the three states still look different (green, amber, red) in every theme. Not primary, which some themes make near white. */
 export const LIGHT_CLASS: Record<Light, string> = {
-	green: 'preset-filled-success-500',
-	amber: 'preset-filled-warning-500',
-	red: 'preset-filled-error-500'
+	green: 'ui-dot-success',
+	amber: 'ui-dot-warning',
+	red: 'ui-dot-error'
 };
 
 export type ConnectionStatus = 'healthy' | 'unhealthy' | 'degraded' | 'unknown';
