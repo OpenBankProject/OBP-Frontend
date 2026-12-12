@@ -50,6 +50,9 @@ ENV ORIGIN=$ORIGIN
 ENV GIT_COMMIT=$GIT_COMMIT
 ENV GIT_BRANCH=$GIT_BRANCH
 
+# Compile the translations; the image build stops if a message does not compile
+RUN npm run i18n --workspace=packages/shared
+
 # Generate .svelte-kit/ for shared package so its tsconfig.json can resolve during the app build
 RUN npm run prepare --workspace=packages/shared
 
