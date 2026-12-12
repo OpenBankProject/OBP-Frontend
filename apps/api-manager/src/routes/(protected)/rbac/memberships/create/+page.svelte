@@ -473,6 +473,8 @@
   }
 
   .search-input {
+    background: var(--ui-card);
+    color: var(--ui-text);
     width: 100%;
     padding: 0.75rem;
     border: 1px solid var(--ui-border);
