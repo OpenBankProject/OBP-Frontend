@@ -23,8 +23,24 @@
     const apiHost: string = data.apiHost || '';
     // OBP-API enables a Consumer registered here only when its consumers_enabled_by_default prop allows it
     const isDisabled = consumerData.enabled === false;
+    // The credentials are shown once: the cookie that brings them is deleted as the page loads, so after a reload
+    // (or an old link) there is nothing to show
+    const hasCredentials = Object.keys(consumerData).length > 0;
 
     let copied = $state(false)
+
+    // The words of a label written in capitals, as people write them: consumer_id → Consumer ID
+    const ACRONYMS: Record<string, string> = { id: 'ID', api: 'API', url: 'URL', uri: 'URI', obp: 'OBP', jwt: 'JWT', oidc: 'OIDC' };
+    // Shown under OBP's own names, as people type them into config files and API calls
+    const KEPT_AS_FIELD_NAMES = new Set(['consumer_id', 'consumer_key', 'consumer_secret', 'redirect_url']);
+    // A field name as a label: created_by_user → Created By User, app_name → App Name. The fields above keep their
+    // names. Only what is shown changes: the copied credentials keep OBP's field names.
+    function labelOf(fieldName: string): string {
+        if (KEPT_AS_FIELD_NAMES.has(fieldName)) return fieldName;
+        return fieldName.split('_').filter(Boolean)
+            .map((word) => ACRONYMS[word.toLowerCase()] ?? word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
 
     async function clickToCopy() {
         const lines = Object.entries(consumerData)
@@ -53,6 +69,12 @@
 		<h1 class="h4 text-center">Consumer registration success</h1>
 	</header>
 	<article class="space-y-4 p-4">
+        {#if !hasCredentials}
+        <p class="text-center" data-testid="consumer-credentials-gone">
+            The credentials of a new Consumer are shown only once, straight after you register it, and are not kept.
+            If you did not save them, <a class="anchor" href="/consumers/register">register a new Consumer</a>.
+        </p>
+        {:else}
         <p class="text-center text-xl">
             Save these credentials securely.
         </p>
@@ -70,18 +92,19 @@
         <div class="ui-card shadow-md rounded-lg p-4 m-1.5">
             {#if apiHost}
                 <p class="mb-2" data-testid="consumer-api-host">
-                    <strong class="ui-link">API Host:</strong> {apiHost}
+                    <strong class="ui-link">OBP API Host:</strong> {apiHost}
                 </p>
             {/if}
-            <ul class="list-inside space-y-2">
+            <!-- overflow-wrap anywhere: a long value with no spaces (a key, a secret, created_by_user) wraps inside the card -->
+            <ul class="list-inside space-y-2 [overflow-wrap:anywhere]">
                 {#each Object.entries(consumerData) as [key, value]}
                     {#if key === 'created_by_user'}
                     <li>
-                        <strong class="ui-link">{key}:</strong> {JSON.stringify(value)}
+                        <strong class="ui-link">{labelOf(key)}:</strong> {JSON.stringify(value, null, 1)}
                     </li>
                     {:else}
                     <li>
-                        <strong class="ui-link">{key}:</strong> {value}
+                        <strong class="ui-link">{labelOf(key)}:</strong> {value}
                     </li>
                     {/if}
                 {/each}
@@ -98,5 +121,6 @@
                 </button>
             </div>
         </div>
+        {/if}
 	</article>
 </div>
