@@ -46,6 +46,9 @@ export interface ProviderStatus {
 const ACTIVE_MANAGERS = Symbol.for('obp.oauth2ProviderManager.active');
 type ActiveManagers = Map<string, OAuth2ProviderManager>;
 
+// Key in the logged states for the well-known fetch itself, not a provider
+const WELL_KNOWN_KEY = '__well-known__';
+
 interface OAuthProviderStatus {
 	ready: boolean;
 	error?: any;
@@ -97,13 +100,9 @@ export class OAuth2ProviderManager {
 	 * Fetches all well-known URIs from the OBP API
 	 */
 	async fetchWellKnownUris(): Promise<WellKnownUri[]> {
-		try {
-			const response = await this.obpRequests.get(this.wellKnownEndpoint);
-			return response.well_known_uris;
-		} catch (error) {
-			logger.error(`Failed to fetch well-known URIs from ${this.wellKnownEndpoint}:`, error);
-			throw error;
-		}
+		// the caller logs a failure, once per change
+		const response = await this.obpRequests.get(this.wellKnownEndpoint);
+		return response.well_known_uris;
 	}
 
 	/**
@@ -118,10 +117,18 @@ export class OAuth2ProviderManager {
 			wellKnownUris = await this.fetchWellKnownUris();
 			this.reportedWellKnownUris = wellKnownUris ?? [];
 			logger.debug('Well-known URIs fetched successfully:', wellKnownUris);
+			// say once that OBP answers again after it could not be reached
+			if (this.loggedProviderStates.delete(WELL_KNOWN_KEY)) {
+				logger.info(`Fetched well-known URIs from ${this.wellKnownEndpoint} again`);
+			}
 		} catch (error) {
-			logger.error('Failed to fetch well-known URIs, marking all providers as unavailable');
-			// Mark all defined providers as unavailable due to API connectivity issues
 			const errorMessage = error instanceof Error ? error.message : String(error);
+			this.logOnChange(WELL_KNOWN_KEY, `failed: ${errorMessage}`, () =>
+				logger.error(
+					`Failed to fetch well-known URIs from ${this.wellKnownEndpoint}, marking all providers as unavailable: ${errorMessage}`
+				)
+			);
+			// Mark all defined providers as unavailable due to API connectivity issues
 			const detailedError = `Unable to fetch provider configuration from OBP API: ${errorMessage}`;
 			this.definedProviders.forEach((provider) => {
 				const existingProvider = this.status.providers.find((p) => p.provider === provider);
@@ -265,7 +272,8 @@ export class OAuth2ProviderManager {
 		} catch (error) {
 			this.status.ready = false;
 			this.status.error = error;
-			logger.error('Error initializing OAuth2 providers:', error);
+			// initOauth2Providers has already logged why, once per change
+			logger.debug('Error initializing OAuth2 providers:', error);
 			return [];
 		}
 	}
