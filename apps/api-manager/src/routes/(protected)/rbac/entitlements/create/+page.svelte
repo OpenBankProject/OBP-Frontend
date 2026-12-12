@@ -16,6 +16,7 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
+  import { SYSTEM_SPACE, roleCanBeHeldAtSystemSpace as roleCanBeHeldAtSystemSpaceFor } from "$lib/utils/systemSpace";
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import { onDestroy } from "svelte";
@@ -82,13 +83,10 @@
     return roleScope === "bank";
   });
 
-  // SYS is the system space of the dynamic spaces, not a bank. OBP checks it only for the Roles of
-  // Dynamic Entities (definitions, records, row access) and of Domain APIs, so it is offered for those
-  // alone: OBP would accept a grant of any other bank Role at SYS, but nothing would ever check it.
-  const SYSTEM_SPACE = "SYS";
+  // SYS is offered only for the bank Roles OBP checks there (see $lib/utils/systemSpace).
   let grantAtSystemSpace = $state(false);
   let roleCanBeHeldAtSystemSpace = $derived(
-    selectedRoleRequiresBank && /DynamicEntity|DomainApi/.test(roleName),
+    selectedRoleRequiresBank && roleCanBeHeldAtSystemSpaceFor(roleName),
   );
 
   // Sync bankId based on whether the role needs a bank
@@ -234,7 +232,7 @@
                 disabled={isSubmitting}
                 data-testid="entitlement-space-sys"
               />
-              <code>{SYSTEM_SPACE}</code>, the system space (system level Dynamic Entities and Domain APIs)
+              <code>{SYSTEM_SPACE}</code>, the system space (system level Dynamic Entities, Domain APIs, and Gatey requests that name no bank)
             </label>
           </fieldset>
         {/if}
@@ -341,6 +339,8 @@
   .search-input {
     width: 100%;
     padding: 0.625rem 0.75rem;
+    background: var(--ui-card);
+    color: var(--ui-text);
     border: 1px solid var(--ui-border);
     border-radius: 6px;
     font-size: 0.875rem;
