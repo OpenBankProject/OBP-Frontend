@@ -310,8 +310,9 @@ export const actions = {
     try {
       logger.info(`Adding scope ${role_name} to consumer ${consumerId}`);
 
+      // v7.0.0 accepts SYS as a bank_id, and checks the granting Role at the Scope's own bank_id.
       await obp_requests.post(
-        `/obp/v5.1.0/consumers/${consumerId}/scopes`,
+        `/obp/v7.0.0/consumers/${consumerId}/scopes`,
         { role_name, bank_id },
         token,
       );

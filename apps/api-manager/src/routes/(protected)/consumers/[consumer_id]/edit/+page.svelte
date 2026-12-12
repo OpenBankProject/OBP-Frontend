@@ -20,7 +20,9 @@
   import { invalidateAll } from "$app/navigation";
   import MissingRoleAlert from "$lib/components/MissingRoleAlert.svelte";
   import ConsumerApiProductSubscriptions from "$lib/components/ConsumerApiProductSubscriptions.svelte";
+  import ConsumerGateyLimits from "$lib/components/ConsumerGateyLimits.svelte";
   import { currentBank } from "$lib/stores/currentBank.svelte";
+  import { SYSTEM_SPACE, roleCanBeHeldAtSystemSpace } from "$lib/utils/systemSpace";
 
   import { pageDataSummary } from "$lib/stores/pageDataSummary.svelte";
   import { pageHeading } from "$lib/stores/pageHeading.svelte";
@@ -130,6 +132,13 @@
   // Filter roles based on whether they require bank_id
   let selectedRoleRequiresBank = $derived(
     availableRoles.find((r: any) => r.role === selectedRole)?.requires_bank_id ?? false
+  );
+  // A bank Role that OBP also checks at SYS can be added there instead of at the current bank.
+  let selectedRoleCanBeHeldAtSystemSpace = $derived(selectedRoleRequiresBank && roleCanBeHeldAtSystemSpace(selectedRole));
+  let addScopeAtSystemSpace = $state(false);
+  // The bank_id the new Scope is added at: none for a system Role, SYS when chosen, otherwise the current bank.
+  let scopeBankId = $derived(
+    !selectedRoleRequiresBank ? "" : addScopeAtSystemSpace && selectedRoleCanBeHeldAtSystemSpace ? SYSTEM_SPACE : selectedBankId
   );
 
   // Add Scope: type to search the role list (OBP has well over a thousand roles, including
@@ -655,6 +664,8 @@
 
 <ConsumerApiProductSubscriptions consumerId={consumer.consumer_id} />
 
+<ConsumerGateyLimits consumerId={consumer.consumer_id} />
+
 <!-- Scopes Section -->
 <div class="rounded-lg border p-6 shadow-sm ui-card ui-border">
   <div class="flex items-center justify-between mb-4">
@@ -671,7 +682,7 @@
   </div>
 
   <p class="mb-4 text-sm ui-muted">
-    Scopes grant roles to this consumer. System-level roles have an empty bank_id. Bank-level roles are scoped to a specific bank.
+    Scopes grant roles to this consumer. System-level roles have an empty bank_id. Bank-level roles are held at a bank, and some of them can also be held at <code>SYS</code>, the system space.
   </p>
 
   <!-- Add Scope Form -->
@@ -693,7 +704,7 @@
         method="POST"
         action="?/addScope"
         use:enhance={() => {
-          if (!tryAction("addScope", selectedBankId)) {
+          if (!tryAction("addScope", scopeBankId)) {
             return async () => {}; // Cancel form submission
           }
           isSubmitting = true;
@@ -703,6 +714,7 @@
             isSubmitting = false;
             selectedRole = "";
             roleSearch = "";
+            addScopeAtSystemSpace = false;
             showAddScopeForm = false;
           };
         }}
@@ -763,8 +775,35 @@
           {/if}
         </div>
 
-        {#if selectedRoleRequiresBank}
-          <input type="hidden" name="bank_id" value={selectedBankId} />
+        <input type="hidden" name="bank_id" value={scopeBankId} />
+        {#if selectedRoleCanBeHeldAtSystemSpace}
+          <fieldset class="space-y-1 text-sm ui-text" data-testid="scope-space" data-state={addScopeAtSystemSpace ? "system-space" : "bank"}>
+            <legend class="block text-sm font-medium mb-1">Add it at</legend>
+            <label class="block">
+              <input
+                type="radio"
+                name="scope_space"
+                checked={!addScopeAtSystemSpace}
+                onchange={() => (addScopeAtSystemSpace = false)}
+                disabled={isSubmitting}
+                data-testid="scope-space-bank"
+              />
+              Bank <code>{selectedBankId || "(none selected)"}</code>
+            </label>
+            <label class="block">
+              <input
+                type="radio"
+                name="scope_space"
+                checked={addScopeAtSystemSpace}
+                onchange={() => (addScopeAtSystemSpace = true)}
+                disabled={isSubmitting}
+                data-testid="scope-space-sys"
+              />
+              <code>{SYSTEM_SPACE}</code>, the system space (system level Dynamic Entities, Domain APIs, and Gatey requests that name no bank)
+            </label>
+          </fieldset>
+        {/if}
+        {#if selectedRoleRequiresBank && !(addScopeAtSystemSpace && selectedRoleCanBeHeldAtSystemSpace)}
           <div>
             <label class="block text-sm font-medium mb-1 ui-text">
               Bank
@@ -779,14 +818,12 @@
               </div>
             {/if}
           </div>
-        {:else}
-          <input type="hidden" name="bank_id" value="" />
         {/if}
 
         <div class="flex gap-3">
           <button
             type="submit"
-            disabled={isSubmitting || !selectedRole}
+            disabled={isSubmitting || !selectedRole || (selectedRoleRequiresBank && !scopeBankId)}
             class="inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50 preset-filled-primary-500"
           >
             {#if isSubmitting}
