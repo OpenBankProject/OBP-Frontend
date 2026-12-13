@@ -8,7 +8,9 @@ Read [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) before changing anything.
 
 ## What works so far
 
-- Login through OBP-API's OIDC providers, and the setup page (`/setup`, a login but no Role needed): the central space, the Consumer's Scopes and the dynamic entities.
+- Login through OBP-API's OIDC providers, and the setup page (`/setup`, a login but no Role needed): the central space, the Consumer's Scopes, the dynamic entities and the staff Groups.
+- The steps to prepare Conformator for use (`/prepare`, public): the steps for the administrator, for the regulator's staff and for participants, in order, with how far a logged-in User has got and which step comes next.
+- Staff Roles through two OBP Groups: Conformator Staff, at the central space, holds the everyday Roles, and Conformator Administrators, at `SYS`, holds the system level Roles. On `/setup` a User asks to join a Group, and an administrator approves the request on the API Manager's Group Membership Requests page. An administrator can also create the Groups, update their Roles and sync their members there. `/staff/access` lists the single Roles and which of them the User holds.
 - The test catalogue: requirements, versioned suites and their tests, with the test definition format checked as you save. Drafts are approved, then frozen; a change is a new version. The catalogue is public at `/catalogue`.
 - The participant register: registering, the lifecycle (admitted to exited), and setting up each participant's own space with its dynamic entities and the runner's Scopes there. Each participant's people are an Organisation in OBP-API, created when the participant is registered, with its first admin named; its members get access to its space, and staff bring that access in line with the members.
 - For participants (`/spaces`): their systems, starting a run against an approved suite, and each run's results, with the summary, what was expected and what happened, and the requests and responses. The run page updates itself until the run ends.
@@ -20,6 +22,7 @@ Read [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) before changing anything.
 - Opey on the suite page, where it is set up: it reads the suite, its endpoints and requirements, drafts tests and fills in the "Add a test" form, which the User checks and submits.
 - Reference runs: a suite page runs the suite against the OBP sandbox (or the mock of its file) before participants use it.
 - The regulator's dashboard (`/staff/dashboard`): participants by stage and kind, reports by standing and by API family and kind of participant, each participant's position, and the tests failed most; with CSV and JSON exports.
+- English and Arabic on the public pages (home, Prepare, the catalogue, reports and login), through the shared Paraglide messages in `packages/shared/messages`. The signed-in pages are in English only so far.
 - Audit chains (`/staff/audit`): OBP-API keeps a hash chain of every change to the records of participants' lifecycle decisions, reports and report events in the central space, and of submissions, waiver requests, appeals, review assignments, assessments, waiver and appeal decisions and approvals in each participant's space. The app starts the central chains itself; each participant's space gets its chains when it is set up. Staff check every chain from one page and seal the root chain, which gives one hash to keep outside OBP-API. A chain cannot be stopped, and its entity can no longer be deleted or renamed.
 
 Not built yet: schedules, pairings and interoperability runs, tests of API consumers, the runner logging in and approving consent on a bank's own pages, an evidence bundle to download, several runners sharing the work, and sealing the audit chains on a timetable. The OpenID conformance suite is wired into the runner (`openid:plan` checks), but has not been run against a live suite here.
@@ -34,13 +37,16 @@ cp apps/conformator/.env.example apps/conformator/.env
 ./start_dev_conformator.sh   # http://localhost:5185
 npm run test --workspace=apps/conformator
 npm run check --workspace=apps/conformator
+npm run test:e2e --workspace=apps/conformator   # end-to-end, against services you have already started
 ```
+
+The end-to-end tests drive Conformator in a browser, one user story at a time (US-01 to US-29). [e2e/README.md](e2e/README.md) says what they need and which file covers which stories.
 
 Then, as an administrator:
 
 1. Create the OIDC client `obp-conformator` and put its id and secret in `.env`.
 2. Open `/setup`. Create the central space's bank if it is missing. Mark the app's Consumer as a Platform App in the API Manager, and grant the Scopes listed.
-3. Ask for the staff Roles you need on `/staff/access`.
+3. On `/setup`, create the two staff Groups if they are missing, and ask to join the one your work needs; an administrator approves it in the API Manager.
 4. Start the runner (see its README) and set its consumer_id as `CONFORMATOR_RUNNER_CONSUMER_ID` here.
 5. Make a report signing key (`openssl genpkey -algorithm ed25519 -out report-signing.pem`), keep it out of the repository, and set `REPORT_SIGNING_KEY_FILE` to it.
 
