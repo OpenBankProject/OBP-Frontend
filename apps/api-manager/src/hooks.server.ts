@@ -303,7 +303,8 @@ const checkAuthorization: Handle = async ({ event, resolve }) => {
     // Check token expiration
     const sessionOAuth = SessionOAuthHelper.getSessionOAuth(session);
     if (!sessionOAuth) {
-      logger.warn(
+      // a visitor who is not logged in is normal; the helper warns on odd ones
+      logger.debug(
         "No valid OAuth data found in session. Redirecting to login.",
       );
       // Redirect to login page if no OAuth data is found

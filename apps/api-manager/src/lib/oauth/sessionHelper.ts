@@ -43,8 +43,16 @@ export class SessionOAuthHelper {
     logger.debug(`  Access token present: ${!!oauthData?.access_token}`);
     logger.debug(`  Refresh token present: ${!!oauthData?.refresh_token}`);
 
-    if (!oauthData?.provider || !oauthData?.access_token) {
-      logger.warn("🔐 SESSION OAUTH - Missing provider or access token");
+    // an anonymous visitor has no provider: that is normal, so only debug
+    if (!oauthData?.provider) {
+      logger.debug("🔐 SESSION OAUTH - No provider in session (not logged in)");
+      return null;
+    }
+
+    if (!oauthData.access_token) {
+      logger.warn(
+        `🔐 SESSION OAUTH - Provider "${oauthData.provider}" but no access token`,
+      );
       return null;
     }
 
