@@ -119,7 +119,8 @@ export class HealthCheckService {
         try {
             const timeoutId = setTimeout(() => {
                 if (this.abortController) {
-                    this.abortController.abort('timeout');
+                    // no reason given, so fetch fails with an error the catch names as a timeout
+                    this.abortController.abort();
                 }
             }, this.options.timeout);
 
