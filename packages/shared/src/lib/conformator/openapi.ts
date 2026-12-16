@@ -78,7 +78,7 @@ export function openApiOperations(document: unknown): Operation[] {
 	const paths = (document as { paths?: Record<string, Record<string, any>> })?.paths;
 	if (!paths || typeof paths !== 'object') return [];
 	const out: Operation[] = [];
-	for (const path of Object.keys(paths).sort()) {
+	for (const path of Object.keys(paths).sort()) { // NOSONAR — URL paths in a fixed order that does not depend on the server's locale
 		const item = paths[path] ?? {};
 		for (const method of METHODS) {
 			const op = item[method.toLowerCase()];
