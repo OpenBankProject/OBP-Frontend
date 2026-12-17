@@ -150,7 +150,7 @@ export function passphrasePolicy(
 		(policy) => policy.required_character_classes.length === 0
 	);
 	if (candidates.length === 0) return null;
-	return candidates.reduce((best, policy) => (policy.max_length > best.max_length ? policy : best));
+	return candidates.reduce((best, policy) => (policy.max_length > best.max_length ? policy : best)); // NOSONAR — the list is never empty here
 }
 
 /**
