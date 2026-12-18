@@ -38,7 +38,18 @@ export class ChatController {
 				case 'auth_refresh_needed':
 					logger.info('Auth refresh needed - triggering callback');
 					if (this.authRefreshCallback) {
-						this.authRefreshCallback();
+						// Tell the user when the session cannot be renewed
+						this.authRefreshCallback().catch((error) => {
+							logger.error('Failed to refresh the session:', error);
+							state.removeLoadingMessages();
+							state.addMessage({
+								id: crypto.randomUUID(),
+								role: 'error',
+								message: '',
+								timestamp: new Date(),
+								error: 'Your session could not be renewed. Please log in again.'
+							});
+						});
 					}
 					break;
 				case 'user_message_confirmed':

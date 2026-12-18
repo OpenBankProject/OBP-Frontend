@@ -25,7 +25,7 @@ import { RestChatService } from './services/RestChatService';
 import { ChatController } from './controllers/ChatController';
 import { ChatState } from './state/ChatState';
 import type { ChatService, StreamEvent } from './services/ChatService';
-import type { ToolMessage } from './types';
+import type { BaseMessage, ToolMessage } from './types';
 
 describe('RestChatService client tool wiring', () => {
 	let service: RestChatService;
@@ -162,6 +162,26 @@ describe('ChatController client tool execution', () => {
 			result: { error: 'form is gone' }
 		});
 		expect((state.getToolMessageByCallId('call_3') as ToolMessage).clientResult?.status).toBe('error');
+	});
+});
+
+describe('ChatController session refresh', () => {
+	it('shows an error and stops loading when the session refresh fails', async () => {
+		const { svc, emit } = fakeService();
+		const state = new ChatState();
+		const controller = new ChatController(svc, state);
+		const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'));
+		controller.onAuthRefreshNeeded(refresh);
+		let messages: BaseMessage[] = [];
+		state.subscribe((snap) => (messages = snap.messages));
+
+		await controller.send('hello');
+		emit({ type: 'auth_refresh_needed' });
+		await flush();
+
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(messages.map((m) => m.role)).toEqual(['user', 'error']);
+		expect(messages[1].error).toBe('Your session could not be renewed. Please log in again.');
 	});
 });
 
