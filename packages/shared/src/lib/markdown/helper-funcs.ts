@@ -58,7 +58,10 @@ if (typeof window !== 'undefined') {
 		await import('prismjs/components/prism-typescript');
 		// @ts-ignore
 		await import('prismjs/components/prism-http');
-	})();
+	})().catch((error) => {
+		// The page still works without code colours, so only note the failure
+		logger.warn(`could not load syntax highlighting for code blocks: ${error}`);
+	});
 }
 
 function _highlightCode(content: string, language: string) {
