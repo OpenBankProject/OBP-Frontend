@@ -51,7 +51,7 @@ function hashSeed(seed: string): number {
 function mulberry32(seed: number): () => number {
 	let s = seed >>> 0;
 	return function () {
-		s = (s + 0x6d2b79f5) | 0;
+		s = (s + 0x6d2b79f5) | 0; // NOSONAR — wraps to 32 bits on purpose, as mulberry32 needs
 		let t = s;
 		t = Math.imul(t ^ (t >>> 15), t | 1);
 		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
