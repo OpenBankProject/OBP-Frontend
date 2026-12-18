@@ -42,7 +42,7 @@ let instanceId = `obp-${app}_${globalThis.crypto.randomUUID()}`;
 const timers = new Map<string, { name: string; tags: Record<string, string>; timing: Timing }>();
 
 export function recordTiming(name: string, tags: Record<string, string>, seconds: number): void {
-	const key = name + JSON.stringify(Object.entries(tags).sort());
+	const key = name + JSON.stringify(Object.entries(tags).sort()); // NOSONAR — a fixed order for a lookup key that nobody sees
 	let timer = timers.get(key);
 	if (!timer) {
 		timer = { name, tags, timing: { count: 0, totalSeconds: 0, maxSeconds: 0 } };
