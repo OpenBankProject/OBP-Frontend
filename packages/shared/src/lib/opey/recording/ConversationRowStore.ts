@@ -154,7 +154,7 @@ export class ConversationRowStore {
 
 			const consentReferenceIds = Array.from(
 				new Set([...(existing?.consentReferenceIds ?? []), ...(input.consentReferenceIds ?? [])].filter(Boolean))
-			).sort();
+			).sort(); // NOSONAR — ids in a fixed order, to compare with the stored ones
 
 			const page = input.page || existing?.page || '';
 			if (
@@ -213,7 +213,7 @@ export class ConversationRowStore {
 				.split(',')
 				.map((s) => s.trim())
 				.filter(Boolean)
-				.sort(),
+				.sort(), // NOSONAR — the same fixed order as when the row is written
 			page: typeof found.page === 'string' ? found.page : ''
 		};
 		this.remember(threadId, cached);
