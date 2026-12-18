@@ -67,6 +67,12 @@ describe("summariseCaches", () => {
     expect(summary[0].hitRatio).toBeNull();
     expect(summary[1]).toMatchObject({ hits: 9, misses: 1, hitRatio: 0.9, size: 2 });
   });
+
+  it("lists caches alphabetically whatever their capitals", () => {
+    const meters = ["Zebra", "mango", "apple"].map((cache) =>
+      meter("cache.gets", "function_counter", { cache, result: "hit" }, { count: 1 }));
+    expect(summariseCaches(meters).map((row) => row.cache)).toEqual(["apple", "mango", "Zebra"]);
+  });
 });
 
 describe("summariseInstance", () => {
@@ -167,6 +173,12 @@ describe("summariseBatchWriters", () => {
     expect(summariseBatchWriters(meters)).toEqual([
       { writer: "api_metrics", queued: 100, written: 90, lost: 5, queueDepth: 5, failedFlushes: 1, meanFlushMillis: 10 },
     ]);
+  });
+
+  it("lists writers alphabetically whatever their capitals", () => {
+    const meters = ["Zebra", "mango", "apple"].map((writer) =>
+      meter("obp.api.batch_writer.rows", "counter", { writer, result: "queued" }, { count: 1 }));
+    expect(summariseBatchWriters(meters).map((row) => row.writer)).toEqual(["apple", "mango", "Zebra"]);
   });
 });
 

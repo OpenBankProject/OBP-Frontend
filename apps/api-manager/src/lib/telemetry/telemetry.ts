@@ -328,7 +328,9 @@ export interface BatchWriterSummary {
 }
 
 export function summariseBatchWriters(meters: TelemetryMeter[]): BatchWriterSummary[] {
-  const writers = [...new Set(metersNamed(meters, "obp.api.batch_writer.rows").map((meter) => meter.tags.writer))].sort();
+  // Alphabetical order, ignoring capitals, so each writer is easy to find
+  const writers = [...new Set(metersNamed(meters, "obp.api.batch_writer.rows").map((meter) => meter.tags.writer))]
+    .sort((left, right) => left.localeCompare(right));
   return writers.map((writer) => {
     const flushes = sumOf(meters, "obp.api.batch_writer.flushes", "count", { writer });
     const flushSeconds = sumOf(meters, "obp.api.batch_writer.flushes", "total_time", { writer });
@@ -378,7 +380,9 @@ export interface CacheSummary {
 }
 
 export function summariseCaches(meters: TelemetryMeter[]): CacheSummary[] {
-  const caches = [...new Set(metersNamed(meters, "cache.gets").map((meter) => meter.tags.cache))].sort();
+  // Cache names in the order a reader expects, whatever their capitals
+  const caches = [...new Set(metersNamed(meters, "cache.gets").map((meter) => meter.tags.cache))]
+    .sort((left, right) => left.localeCompare(right));
   return caches.map((cache) => {
     const hits = sumOf(meters, "cache.gets", "count", { cache, result: "hit" });
     const misses = sumOf(meters, "cache.gets", "count", { cache, result: "miss" });
