@@ -171,7 +171,9 @@ export const actions = {
 				berlinGroupRequestHeaders()
 			);
 
-			if (response.scaStatus === 'valid') {
+			// The answer carries the SCA status of the authorisation, not the consent status:
+			// `finalised` is a correct code, after which OBP-API has made the consent valid.
+			if (response.scaStatus === 'finalised') {
 				// Done with this one; a later consent must not reuse a spent authorisation id.
 				await forgetAuthorisation(event);
 				redirect(303, `/confirm-bg-consent-request-redirect-uri?CONSENT_ID=${consentId}`);

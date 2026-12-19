@@ -50,6 +50,7 @@ Pages never pick a colour shade themselves. They use these named styles from `pa
 | `ui-border` | Borders, and the dividers between children |
 | `ui-border-brand` | The marker on a selected item or your own message: a border in the brand colour |
 | `ui-tone-success`, `ui-tone-warning`, `ui-tone-error`, `ui-tone-info`, `ui-tone-accent`, `ui-tone-neutral` | Badges, messages and highlighted boxes: background, text and border together |
+| `ui-dot-success`, `ui-dot-warning`, `ui-dot-error` | Status dots, such as the Opey status lights: a small shape filled with the colour of a state |
 | `ui-summary` | In a list of items, the line people read first: what the item is about |
 | `ui-highlight` | Inside the summary, the values people always look for, such as the username and the Role name |
 | `ui-details` | The line people look at only now and then: dates, IDs, email addresses and links, small and muted |

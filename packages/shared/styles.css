@@ -139,6 +139,11 @@
 	.ui-tone-accent { background-color: var(--ui-tone-accent-bg); color: var(--ui-tone-accent-text); border-color: var(--ui-tone-accent-border); }
 	.ui-tone-neutral { background-color: var(--ui-tone-neutral-bg); color: var(--ui-tone-neutral-text); border-color: var(--ui-tone-neutral-border); }
 
+	/* Status dots: a small filled shape in the colour of a state, such as the Opey status lights */
+	.ui-dot-success { background-color: var(--ui-success); }
+	.ui-dot-warning { background-color: var(--ui-warning); }
+	.ui-dot-error { background-color: var(--ui-error); }
+
 	/* Item text: in a list of items, the line people read first (summary), the values in it they always look for (highlight), and the line of things they look at now and then, such as dates, IDs and links (details). Text size and weight only, so a page lays them out as it needs. */
 	.ui-summary { font-size: 1.125rem; }
 	.ui-highlight { font-weight: 600; }

@@ -38,6 +38,11 @@
 		{ cls: 'ui-tone-accent', text: 'A category or tier.' },
 		{ cls: 'ui-tone-neutral', text: 'Neutral, such as a plain status.' }
 	];
+	const DOTS = [
+		{ cls: 'ui-dot-success', use: 'Working' },
+		{ cls: 'ui-dot-warning', use: 'Not known yet, or partly working' },
+		{ cls: 'ui-dot-error', use: 'Not working' }
+	];
 	const BUTTONS = [
 		{ cls: 'preset-filled-primary-500', label: 'Main' },
 		{ cls: 'preset-tonal', label: 'Secondary' },
@@ -94,6 +99,13 @@
 		<div class="mt-3 max-w-3xl space-y-2">
 			{#each TONES as tone (tone.cls)}<p class="rounded-base border p-3 {tone.cls}"><code>{tone.cls}</code>: {tone.text}</p>{/each}
 		</div>
+	</section>
+
+	<section data-testid="style-guide-dots">
+		<h2 class="h4">Status dots</h2>
+		<ul class="mt-3 max-w-3xl space-y-1">
+			{#each DOTS as dot (dot.cls)}<li class="flex items-center gap-2"><span class="block h-2 w-2 rounded-full {dot.cls}"></span><code>{dot.cls}</code>: {dot.use}</li>{/each}
+		</ul>
 	</section>
 
 	<section data-testid="style-guide-buttons">

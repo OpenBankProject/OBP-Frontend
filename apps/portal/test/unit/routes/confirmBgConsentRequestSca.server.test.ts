@@ -61,8 +61,9 @@ describe('confirm-bg-consent-request-sca Berlin Group calls', () => {
 		expect(headers?.['X-Request-ID']).toMatch(UUID);
 	});
 
+	// OBP-API answers with the SCA status of the authorisation: `finalised` is a correct code.
 	it('answers the challenge with a fresh UUID X-Request-ID', async () => {
-		vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus: 'valid' });
+		vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus: 'finalised' });
 		const form = new FormData();
 		form.append('otp', '123456');
 		form.append('consentId', CONSENT_ID);
@@ -88,5 +89,27 @@ describe('confirm-bg-consent-request-sca Berlin Group calls', () => {
 		expect(body).toEqual({ scaAuthenticationData: '123456' });
 		expect(token).toBe('psu-token');
 		expect(headers?.['X-Request-ID']).toMatch(UUID);
+	});
+
+	it('stays on the page and keeps the authorisation when the code is not accepted', async () => {
+		for (const scaStatus of ['failed', 'received', 'valid']) {
+			vi.mocked(obp_requests.put).mockResolvedValue({ scaStatus });
+			const form = new FormData();
+			form.append('otp', '123456');
+			form.append('consentId', CONSENT_ID);
+			form.append('authorisationId', 'auth-1');
+			const s = session({
+				oauth: { access_token: 'psu-token' },
+				bgConsentAuthorisation: { consentId: CONSENT_ID, authorisationId: 'auth-1' }
+			});
+
+			const result = await actions.confirm({
+				request: { formData: () => Promise.resolve(form) },
+				locals: { session: s }
+			} as never);
+
+			expect(result).toEqual({ message: `Challenge was not accepted. Status: ${scaStatus}` });
+			expect(s.data).toHaveProperty('bgConsentAuthorisation');
+		}
 	});
 });
