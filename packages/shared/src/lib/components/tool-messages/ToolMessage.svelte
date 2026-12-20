@@ -346,7 +346,7 @@
     <!-- This is part of a batch but not the first - don't render, it's shown above -->
 {:else}
     <!-- Single Tool Card (Simplified) -->
-    <div class="card rounded-lg border-1 {borderColorClass} transition-all text-start preset-filled-primary-500" out:fade|global={{ duration: 300 }}>
+    <div class="card rounded-lg border-1 {borderColorClass} transition-all text-start ui-card" out:fade|global={{ duration: 300 }}>
         <!-- Card Header - Always Visible, Clickable to Expand -->
         <button
             type="button"
