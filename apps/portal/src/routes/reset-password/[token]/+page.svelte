@@ -17,6 +17,7 @@
 -->
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
+	import { enhance } from '$app/forms';
 	import { Eye, EyeOff } from '@lucide/svelte';
 	import PasswordPolicyFeedback from '$lib/components/PasswordPolicyFeedback.svelte';
 	import { isPasswordAcceptable, passwordRulesAttribute } from '@obp/shared/obp';
@@ -26,6 +27,8 @@
 	let newPassword = $state('');
 	let confirmPassword = $state('');
 	let showPassword = $state(false);
+	// A reset link works once: while the form is being sent, a second click must not send it again.
+	let submitting = $state(false);
 	let passwordVisibilityType = $derived.by(() => (showPassword ? 'text' : 'password'));
 
 	function togglePasswordVisibility() {
@@ -56,7 +59,17 @@
 		<p class="text-center text-sm mt-2 ui-muted">Enter your new password below</p>
 	</header>
 	<article class="space-y-4 p-4">
-		<form class="mx-auto w-full max-w-md space-y-6" method="POST">
+		<form
+			class="mx-auto w-full max-w-md space-y-6"
+			method="POST"
+			use:enhance={() => {
+				submitting = true;
+				return async ({ update }) => {
+					await update({ reset: false });
+					submitting = false;
+				};
+			}}
+		>
 			{#if form?.message}
 				<div class="rounded-lg border p-4 text-center ui-tone-error" data-testid="reset-password-error">
 					<p class="font-semibold ui-text-error">{form.message}</p>
@@ -131,12 +144,14 @@
 
 			<button
 				type="submit"
-				disabled={!canSubmit}
+				disabled={!canSubmit || submitting}
 				class="btn preset-filled-primary-500 mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50"
 				aria-label="Reset Password"
 				data-testid="submit-reset-password"
 			>
-				{#if !isPasswordValid}
+				{#if submitting}
+					Resetting Password…
+				{:else if !isPasswordValid}
 					Password Must Meet Requirements
 				{:else if !arePasswordsMatching}
 					Passwords Must Match
