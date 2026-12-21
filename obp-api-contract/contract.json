@@ -1000,7 +1000,7 @@
     "account_id",
     "type"
    ],
-   "note": "The page shows the account, uses product_code for the add-attribute call, and fetches users-with-access for each entry of views_available; account_id is a fallback for the label and the view id is read as id before view_id."
+   "note": "The page shows the account, uses product_code for the add-attribute call, and fetches users-with-account-access for each entry of views_available; account_id is a fallback for the label and the view id is read as id before view_id."
   },
   {
    "verb": "GET",
@@ -1017,10 +1017,10 @@
   },
   {
    "verb": "GET",
-   "path": "/obp/v6.0.0/banks/BANK_ID/accounts/ACCOUNT_ID/views/VIEW_ID/users-with-access",
+   "path": "/obp/v6.0.0/banks/BANK_ID/users-with-account-access",
    "source": "apps/api-manager/src/routes/(protected)/account-access/accounts/[bank_id]/[account_id]/[view_id]/+page.svelte",
    "needles": [
-    "`/proxy/obp/v6.0.0/banks/${encodeURIComponent(bankId)}/accounts/${encodeURIComponent(accountId)}/views/${encodeURIComponent(vid)}/users-with-access`"
+    "`/proxy/obp/v6.0.0/banks/${encodeURIComponent(bankId)}/users-with-account-access?account_id=${encodeURIComponent(accountId)}&view_id=${encodeURIComponent(vid)}`"
    ],
    "reads": [
     "users[].username",
@@ -1897,10 +1897,10 @@
   },
   {
    "verb": "POST",
-   "path": "/obp/v5.1.0/consumers/CONSUMER_ID/scopes",
+   "path": "/obp/v7.0.0/consumers/CONSUMER_ID/scopes",
    "source": "apps/api-manager/src/routes/(protected)/consumers/[consumer_id]/edit/+page.server.ts",
    "needles": [
-    "`/obp/v5.1.0/consumers/${consumerId}/scopes`"
+    "`/obp/v7.0.0/consumers/${consumerId}/scopes`"
    ],
    "reads": []
   },
@@ -10893,6 +10893,120 @@
    ],
    "reads": [],
    "note": "Only success or failure is read."
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "source": "apps/api-manager/src/lib/components/ConsumerGateyLimits.svelte",
+   "needles": [
+    "`/proxy/obp/${GATEY_LIMITS_API_VERSION}/management/consumers/${encodeURIComponent(consumerId)}/gatey-limits`"
+   ],
+   "reads": [
+    "gatey_limits[].gatey_limit_id",
+    "gatey_limits[].unit",
+    "gatey_limits[].bank_id",
+    "gatey_limits[].user_id",
+    "gatey_limits[].model_group",
+    "gatey_limits[].per_minute",
+    "gatey_limits[].per_hour",
+    "gatey_limits[].per_day",
+    "gatey_limits[].per_month",
+    "gatey_limits[].max_concurrent_streams",
+    "gatey_limits[].from_date",
+    "gatey_limits[].to_date"
+   ],
+   "note": "The version is GATEY_LIMITS_API_VERSION in apps/api-manager/src/lib/utils/gateyLimits.ts. user_id is optional in the response and the documented example leaves it out.",
+   "undocumented_fields": [
+    "gatey_limits[].user_id"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "source": "apps/api-manager/src/lib/components/ConsumerGateyLimits.svelte",
+   "needles": [
+    "`/proxy/obp/${GATEY_LIMITS_API_VERSION}/management/consumers/${encodeURIComponent(consumerId)}/gatey-limits`",
+    "method: isNew ? \"POST\" : \"PUT\""
+   ],
+   "reads": [],
+   "note": "The version is GATEY_LIMITS_API_VERSION in apps/api-manager/src/lib/utils/gateyLimits.ts."
+  },
+  {
+   "verb": "PUT",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "source": "apps/api-manager/src/lib/components/ConsumerGateyLimits.svelte",
+   "needles": [
+    "`${limitsUrl}/${encodeURIComponent(editingLimitId as string)}`",
+    "method: isNew ? \"POST\" : \"PUT\""
+   ],
+   "reads": [],
+   "note": "The version is GATEY_LIMITS_API_VERSION in apps/api-manager/src/lib/utils/gateyLimits.ts."
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "source": "apps/api-manager/src/lib/components/ConsumerGateyLimits.svelte",
+   "needles": [
+    "`${limitsUrl}/${encodeURIComponent(limit.gatey_limit_id)}`, { method: \"DELETE\" }"
+   ],
+   "reads": [],
+   "note": "The version is GATEY_LIMITS_API_VERSION in apps/api-manager/src/lib/utils/gateyLimits.ts."
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/consents",
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/consents?${query}`"
+   ],
+   "reads": [
+    "consents[].consent_reference_id",
+    "consents[].consumer_id",
+    "consents[].created_by_user_id",
+    "consents[].status",
+    "consents[].last_action_date",
+    "consents[].last_usage_date",
+    "consents[].api_standard",
+    "consents[].views[].bank_id"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/banks/${encodeURIComponent(bankId)}/consents/${encodeURIComponent(consentReferenceId)}`"
+   ],
+   "reads": [
+    "consent_reference_id",
+    "consumer_id",
+    "created_by_user_id",
+    "status",
+    "last_action_date",
+    "last_usage_date",
+    "api_standard",
+    "valid_from",
+    "expires",
+    "views[].bank_id",
+    "views[].account_id",
+    "views[].view_id",
+    "entitlements[].role_name",
+    "entitlements[].bank_id"
+   ],
+   "undocumented_fields": [
+    "entitlements[].role_name",
+    "entitlements[].bank_id"
+   ],
+   "note": "OBP-API returns role_name and bank_id for each entitlement; the documented example has an empty list."
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "`/obp/v7.0.0/management/banks/${encodeURIComponent(bankId)}/consents/${encodeURIComponent(consentReferenceId)}`"
+   ],
+   "reads": []
   }
  ],
  "not_calls": [
@@ -11718,6 +11832,27 @@
     "path: \"/obp/v7.0.0/management/platform-apps\" }"
    ],
    "reason": "descriptor table of operation ids and paths shown as API Explorer links"
+  },
+  {
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "{ operation_id: \"OBPv7.0.0-getConsents\", verb: \"GET\", path: \"/obp/v7.0.0/management/consents\" }"
+   ],
+   "reason": "endpoint list that builds links to the API Explorer; nothing is requested"
+  },
+  {
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "{ operation_id: \"OBPv7.0.0-getConsentAtBank\", verb: \"GET\", path: \"/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID\" }"
+   ],
+   "reason": "endpoint list that builds links to the API Explorer; nothing is requested"
+  },
+  {
+   "source": "apps/api-manager/src/lib/server/consents.ts",
+   "needles": [
+    "{ operation_id: \"OBPv7.0.0-revokeConsentAtBank\", verb: \"DELETE\", path: \"/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID\" }"
+   ],
+   "reason": "endpoint list that builds links to the API Explorer; nothing is requested"
   }
  ]
 }
