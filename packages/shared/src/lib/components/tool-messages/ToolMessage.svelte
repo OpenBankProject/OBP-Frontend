@@ -49,10 +49,12 @@
     let isBatchApproval = $derived(!!batchApprovalGroup && batchApprovalGroup.length > 1);
 
     // Track batch decisions (only used if this is the first message in batch)
+    // Seeded once from the batch; after that it holds the user's decisions.
+    const initialBatch = untrack(() => batchApprovalGroup);
     let batchDecisions = $state(
-        batchApprovalGroup
+        initialBatch
             ? new Map(
-                batchApprovalGroup.map(tm => [
+                initialBatch.map(tm => [
                     tm.toolCallId,
                     { approved: false, level: tm.defaultApprovalLevel || 'once' }
                 ])

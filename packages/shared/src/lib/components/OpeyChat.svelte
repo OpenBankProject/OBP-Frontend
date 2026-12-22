@@ -16,7 +16,7 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import { m } from '$shared/i18n';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ShieldUserIcon, ShieldCheck } from '@lucide/svelte';
@@ -147,8 +147,8 @@
 		clientContext,
 		onMessageCount
 	}: Props = $props();
-	// Merge default options with the provided options
-	const options = { ...defaultChatOptions, ...opeyChatOptions } as OpeyChatOptions;
+	// Merge default options with the provided options. Read once: the chat's services are built from them when it starts.
+	const options = { ...defaultChatOptions, ...untrack(() => opeyChatOptions) } as OpeyChatOptions;
 
 	/** A tool call is hidden when the app turned tool calls off, unless it waits for the user's consent or approval. */
 	function isShown(message: { role: string }): boolean {
@@ -188,7 +188,8 @@
 		chatController.setClientToolHandlers(clientTools);
 	});
 
-	let session: SessionSnapshot = $state({ isAuthenticated: userAuthenticated, status: 'ready' });
+	// The starting value only: the session subscription keeps it up to date.
+	let session: SessionSnapshot = $state({ isAuthenticated: untrack(() => userAuthenticated), status: 'ready' });
 	let chat: ChatStateSnapshot = $state({ threadId: '', messages: [], tokenUsage: null, conversationRecord: null });
 	let unsubscribeSession: (() => void) | undefined;
 	let unsubscribeChat: (() => void) | undefined;

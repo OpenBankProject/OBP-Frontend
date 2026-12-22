@@ -16,6 +16,7 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	/**
 	 * A searchable list of links for the Explorer's left bar — glossary entries, message
 	 * processes, gRPC services. The endpoint list has its own component because verbs carry
@@ -58,7 +59,7 @@
 
 	// Local for responsive typing, reseeded whenever the URL changes — so a shared link, Back
 	// and a documentation link all land on the same filtered list.
-	let typed = $state(query);
+	let typed = $state(untrack(() => query));
 	$effect(() => {
 		typed = query;
 	});

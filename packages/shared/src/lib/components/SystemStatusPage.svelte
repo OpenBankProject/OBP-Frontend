@@ -16,7 +16,7 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import { Copy, Check } from '@lucide/svelte';
 	import type { HealthSummary, ServiceHealthView } from '$shared/health-check/summarize';
@@ -49,7 +49,7 @@
 
 	let autoRefresh = $state(true);
 	let refreshInterval = $state(30); // seconds
-	let countdown = $state(refreshInterval);
+	let countdown = $state(untrack(() => refreshInterval));
 	let intervalId: ReturnType<typeof setInterval> | null = null;
 	let countdownId: ReturnType<typeof setInterval> | null = null;
 	let copiedService = $state<string | null>(null);
@@ -73,7 +73,7 @@
 	};
 	let opeyBrowserCheck = $state<BrowserCheck>({
 		status: 'unknown',
-		details: { PUBLIC_OPEY_BASE_URL: opeyPublicUrl || '(unset)' }
+		details: { PUBLIC_OPEY_BASE_URL: untrack(() => opeyPublicUrl) || '(unset)' }
 	});
 
 	async function runOpeyBrowserCheck() {

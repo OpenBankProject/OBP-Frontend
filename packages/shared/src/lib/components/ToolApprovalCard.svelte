@@ -16,6 +16,7 @@
   along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { m } from '$shared/i18n';
 	import type { ToolMessage } from '$shared/opey/types';
 	import { CheckCircle, XCircle, AlertTriangle, Shield, Info } from '@lucide/svelte';
@@ -28,7 +29,8 @@
 
 	let { toolMessage, onApprove, onDeny }: Props = $props();
 
-	let selectedApprovalLevel = $state(toolMessage.defaultApprovalLevel || 'once');
+	// Starts at the tool's default; after that it is the user's choice.
+	let selectedApprovalLevel = $state(untrack(() => toolMessage.defaultApprovalLevel) || 'once');
 	let isProcessing = $state(false);
 
 	async function handleApprove() {
