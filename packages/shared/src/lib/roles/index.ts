@@ -18,3 +18,4 @@
 
 export * from './roleCheck.js';
 export * from './context.js';
+export * from './missingRoles.js';
