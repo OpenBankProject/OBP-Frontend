@@ -53,6 +53,14 @@ if (!building) {
 	// Checks the app's Consumer Scopes and declares them to OBP as a Platform App, every minute; see /setup.
 	healthCheckRegistry.register(consumerScopesCheck);
 	consumerScopesCheck.start();
+	// Whether this server reaches Opey, for the Opey chat's first status light (GET /backend/status).
+	if (env.OPEY_BASE_URL) {
+		healthCheckRegistry.register({
+			serviceName: 'Opey (server)',
+			url: `${env.OPEY_BASE_URL.replace(/\/+$/, '')}/status`,
+			details: { OPEY_BASE_URL: env.OPEY_BASE_URL }
+		});
+	}
 	startEntityBootstrap();
 }
 
