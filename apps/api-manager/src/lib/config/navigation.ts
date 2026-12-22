@@ -956,7 +956,7 @@ const messagingSection = domain("messaging", "Messaging", MessagesSquare,
   ]);
 
 const governSection = domain("govern", "Govern", Shield,
-  ["/users", "/user-invitations", "/customers", "/consumers", "/consents", "/setup", "/rbac", "/abac", "/account-access", "/mandates", "/retention"],
+  ["/users", "/user-invitations", "/customers", "/consumers", "/consents", "/setup", "/rbac", "/abac", "/account-access", "/mandates", "/retention", "/regulated-entities"],
   [
     { label: "Identity", items: [
       { href: "/users", label: "Users", iconComponent: Users },
@@ -971,6 +971,8 @@ const governSection = domain("govern", "Govern", Shield,
       { href: "/consumers/platform-apps", label: "Platform Apps", iconComponent: AppWindow },
       // Every participant's consents; /user/consents shows only the user's own.
       { href: "/consents", label: "Consents", iconComponent: ShieldUser },
+      // The regulator's register of licensed participants and their certificates.
+      { href: "/regulated-entities", label: "Regulated Entities", iconComponent: Landmark },
       { href: "/setup", label: "Setup", iconComponent: Settings },
     ] },
     { label: "Roles", items: [
