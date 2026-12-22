@@ -11,6 +11,12 @@ describe("roleCanBeHeldAtSystemSpace", () => {
     expect(roleCanBeHeldAtSystemSpace("CanUseGatey")).toBe(true);
   });
 
+  it("offers SYS for the Group Roles, held there for system level Groups", () => {
+    expect(roleCanBeHeldAtSystemSpace("CanGetGroupsAtOneBank")).toBe(true);
+    expect(roleCanBeHeldAtSystemSpace("CanAddUserToGroupAtOneBank")).toBe(true);
+    expect(roleCanBeHeldAtSystemSpace("CanRemoveUserFromGroupAtOneBank")).toBe(true);
+  });
+
   it("does not offer SYS for other bank Roles, which nothing checks there", () => {
     expect(roleCanBeHeldAtSystemSpace("CanCreateAccount")).toBe(false);
     expect(roleCanBeHeldAtSystemSpace("CanUseGateyLater")).toBe(false);

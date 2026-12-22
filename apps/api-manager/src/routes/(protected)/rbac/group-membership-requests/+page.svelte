@@ -18,8 +18,22 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Check, X } from "@lucide/svelte";
+  import { getRoleRequests, missingRolesOf } from "@obp/shared/roles";
+  import MissingRoleAlert from "$lib/components/MissingRoleAlert.svelte";
 
   let { data, form } = $props();
+
+  // OBP-API shows only the requests for Groups at the banks where you hold this Role (SYS for system level Groups).
+  const ADD_ROLE = "CanAddUserToGroupAtOneBank";
+  const addBanks = $derived([
+    ...new Set(
+      (data.userEntitlements ?? []).filter((e) => e.role_name === ADD_ROLE && e.bank_id).map((e) => e.bank_id),
+    ),
+  ]);
+  const loadMissing = $derived(missingRolesOf(data.error));
+  // The bank chosen in the API Manager: the second widget asks for the Role there, unless it is already held there.
+  const roleRequests = getRoleRequests();
+  const chosenBankId = $derived(roleRequests.currentBankId());
 
   const tabs = [
     { key: "waiting", label: "Waiting" },
@@ -61,6 +75,17 @@
       {#if form?.success}<p class="message success" role="status" data-testid="group-request-success">{form.success}</p>{/if}
       {#if form?.error}<p class="message error" role="alert" data-testid="group-request-error">{form.error}</p>{/if}
       {#if data.error}<p class="message error" role="alert" data-testid="group-request-load-error">{data.error}</p>{/if}
+      {#if loadMissing}<div class="role-help"><MissingRoleAlert roles={loadMissing.roles} bankId={loadMissing.bankId} /></div>{/if}
+      <details class="role-help" data-testid="group-request-role-help" open={!data.error && data.requests.length === 0}>
+        <summary>Not seeing a request?</summary>
+        <p>
+          You see the requests for Groups at the banks where you hold <code>{ADD_ROLE}</code>:
+          {#if addBanks.length}{#each addBanks as bankId, i (bankId)}{i ? ", " : ""}<code>{bankId}</code>{/each}.{:else}none yet.{/if}
+          For a Group at another bank, ask for the Role at that bank. For a system level Group, ask for it at SYS.
+        </p>
+        {#if !addBanks.includes("SYS")}<MissingRoleAlert roles={[ADD_ROLE]} bankId="SYS" />{/if}
+        {#if !chosenBankId || !addBanks.includes(chosenBankId)}<MissingRoleAlert roles={[ADD_ROLE]} />{/if}
+      </details>
 
       {#if !data.error && data.requests.length === 0}
         <p class="empty" data-testid="group-request-empty">
@@ -122,6 +147,15 @@
 </div>
 
 <style>
+  .role-help {
+    margin: 1rem 0;
+  }
+  .role-help summary {
+    cursor: pointer;
+  }
+  .role-help p {
+    margin: 0.5rem 0;
+  }
   .panel {
     background: var(--ui-card);
     border-radius: 8px;
