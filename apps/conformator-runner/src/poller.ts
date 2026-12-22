@@ -70,6 +70,8 @@ export class Poller {
 					? `The participant register does not exist in ${centralSpace} yet. Start the web app, which creates it, and check its /setup page.`
 					: `The participant register in ${centralSpace} could not be read: ${(err as Error).message}`
 			);
+			// Reading the register needs the central Scope, which the runner only gets by declaring it, so declare it anyway.
+			await this.declare([]);
 			return;
 		}
 		await this.declare(spaces);

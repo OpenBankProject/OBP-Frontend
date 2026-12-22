@@ -27,12 +27,15 @@ describe('spacesOf', () => {
 });
 
 describe('Poller', () => {
-	function setUp(runs: Record<string, EntityRecord[] | Error>) {
+	function setUp(runs: Record<string, EntityRecord[] | Error>, registerError?: Error) {
 		const declared: number[] = [];
 		const started: string[] = [];
 		const obp: ObpApi = {
 			list: async (entity, space) => {
-				if (entity === 'conformator_participant') return Object.keys(runs).map((space_id) => ({ space_id }));
+				if (entity === 'conformator_participant') {
+					if (registerError) throw registerError;
+					return Object.keys(runs).map((space_id) => ({ space_id }));
+				}
 				const r = runs[space];
 				if (r instanceof Error) throw r;
 				return r;
@@ -72,6 +75,16 @@ describe('Poller', () => {
 		await poller.pass();
 		await new Promise((r) => setTimeout(r, 0));
 		expect(started).toEqual(['r1']);
+	});
+
+	it('declares its central Scope when it cannot read the participant register yet', async () => {
+		const { declared, started, deps } = setUp({}, new Error('OBP-20006: missing Role'));
+		const poller = new Poller(deps, 2, 1000);
+		await poller.pass();
+		await poller.pass();
+		expect(started).toEqual([]);
+		// Once only: the same declaration is not repeated on every pass.
+		expect(declared).toEqual([1]);
 	});
 
 	it('goes on to other spaces when one cannot be read', async () => {
