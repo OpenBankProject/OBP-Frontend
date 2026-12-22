@@ -7,7 +7,7 @@
 	"author": "TESOBE GmbH",
 	"type": "module",
 	"scripts": {
-		"build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/main.js --define:__RUNNER_VERSION__=\\\"$npm_package_version\\\"",
+		"build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/main.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --define:__RUNNER_VERSION__=\\\"$npm_package_version\\\"",
 		"start": "node --env-file-if-exists=.env dist/main.js",
 		"dev": "npm run build && npm run start",
 		"check": "tsc --noEmit",
