@@ -123,6 +123,15 @@ export async function askToJoin(groupId: string, reason: string, token: string):
 	);
 }
 
+/** The Roles an administrator needs to set up the staff Groups, at the central space and at SYS. */
+export const GROUP_SETUP_ROLES = [
+	'CanGetGroupsAtOneBank',
+	'CanCreateGroupAtOneBank',
+	'CanUpdateGroupAtOneBank',
+	'CanAddUserToGroupAtOneBank',
+	'CanRemoveUserFromGroupAtOneBank'
+];
+
 /** One step of setting up the staff Groups, and how it went. */
 export interface GroupStep {
 	step: string;

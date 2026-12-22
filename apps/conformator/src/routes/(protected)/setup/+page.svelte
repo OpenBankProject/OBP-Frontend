@@ -8,6 +8,9 @@
   <https://www.gnu.org/licenses/>.
 -->
 <script lang="ts">
+	import { MissingRoleAlert } from '@obp/shared/components';
+	import { missingRolesOf } from '@obp/shared/roles';
+
 	let { data, form } = $props();
 
 	const missingScopes = $derived(data.scopes.filter((s) => s.held === false));
@@ -169,7 +172,13 @@
 	{/if}
 	{#if form?.groupSteps}
 		<ul class="mt-2 list-disc pl-6" data-testid="setup-group-steps">
-			{#each form.groupSteps as s, i (i)}<li class={s.ok ? '' : 'ui-text-error'}>{s.step}: {s.ok ? 'done' : 'failed'}{s.detail ? `. ${s.detail}` : ''}</li>{/each}
+			{#each form.groupSteps as s, i (i)}
+				{@const missing = s.ok ? undefined : missingRolesOf(s.detail)}
+				<li class={s.ok ? '' : 'ui-text-error'}>
+					{s.step}: {s.ok ? 'done' : 'failed'}{s.detail ? `. ${s.detail}` : ''}
+					{#if missing}<div class="mt-2 mb-3 text-base"><MissingRoleAlert roles={missing.roles} bankId={missing.bankId} /></div>{/if}
+				</li>
+			{/each}
 		</ul>
 	{/if}
 

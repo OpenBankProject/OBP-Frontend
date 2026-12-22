@@ -20,6 +20,7 @@ import { obpRequests } from '$lib/server/obp';
 import { messageOf } from '$lib/server/errors';
 import { userToken } from '$lib/server/records';
 import { STAFF_ROLES } from '$lib/server/staffAccess';
+import { GROUP_SETUP_ROLES } from '$lib/server/staffGroups';
 import { ROLE_SETS } from '$lib/server/participantRoles';
 import { SPACE_SETUP_ROLES } from '$lib/server/participantSpace';
 import type { RequestHandler } from './$types';
@@ -29,6 +30,7 @@ const KNOWN = new Set([
 	...STAFF_ROLES.map((r) => r.role_name),
 	...Object.values(ROLE_SETS).flatMap((s) => s.roles),
 	...SPACE_SETUP_ROLES,
+	...GROUP_SETUP_ROLES,
 	'CanCreateDynamicEntityRecord_conformator_report'
 ]);
 
