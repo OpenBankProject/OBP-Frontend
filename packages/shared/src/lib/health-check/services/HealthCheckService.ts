@@ -84,7 +84,7 @@ export class HealthCheckService {
                 .catch((err) =>
                     logger.error(`Health check for ${this.options.serviceName} threw:`, err)
                 );
-        guardedCheck();
+        guardedCheck(); // NOSONAR — guardedCheck already ends with .catch, so failures are logged
 
         this.checkInterval = setInterval(guardedCheck, this.options.interval);
     }
