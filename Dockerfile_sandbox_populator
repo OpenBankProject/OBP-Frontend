@@ -62,4 +62,6 @@ COPY --from=builder /app/node_modules ./node_modules/
 COPY --from=builder /app/apps/sandbox-populator/package.json ./package.json
 EXPOSE 3000
 ENV NODE_ENV=production
+# The app runs as the image's ordinary "node" account, which needs no root rights
+USER node
 CMD [ "node", "build" ]
