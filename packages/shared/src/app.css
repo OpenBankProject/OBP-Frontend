@@ -16,8 +16,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 @import 'tailwindcss';
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
 
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton/themes/cerberus';
@@ -27,6 +25,10 @@
 /* Make sure to resolve the relative path. */
 /* Note the .css extension is optional. */
 @import '../obp-theme.css';
+
+/* plugins come after every @import, which must be first in the file */
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
 
 /* for dark mode toggling */
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
