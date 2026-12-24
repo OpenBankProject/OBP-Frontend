@@ -50,17 +50,20 @@ function escape(part: string): string {
  * to the shared one. Its JSON media type may carry parameters, such as "application/json; charset=utf-8".
  */
 function responseSchemaPointer(document: unknown, response: any, pointer: string): string | null {
+	// Start at the response given, then follow it to where a reference leads.
+	let current = response;
+	let currentPointer = pointer;
 	// Follow references to shared responses, a few at most, in case two refer to each other.
-	for (let hops = 0; hops < 5 && typeof response?.$ref === 'string'; hops++) {
-		if (!response.$ref.startsWith('#/')) return null;
-		pointer = response.$ref;
-		response = resolvePointer(document, pointer);
+	for (let hops = 0; hops < 5 && typeof current?.$ref === 'string'; hops++) {
+		if (!current.$ref.startsWith('#/')) return null;
+		currentPointer = current.$ref;
+		current = resolvePointer(document, currentPointer);
 	}
-	const content = response?.content;
+	const content = current?.content;
 	if (!content || typeof content !== 'object') return null;
 	const types = Object.keys(content);
 	const json = types.includes('application/json') ? 'application/json' : types.find((t) => /^application\/([\w.+-]*\+)?json\s*(;|$)/i.test(t));
-	return json && content[json]?.schema ? `${pointer}/content/${escape(json)}/schema` : null;
+	return json && content[json]?.schema ? `${currentPointer}/content/${escape(json)}/schema` : null;
 }
 
 /** The value a "#/..." JSON pointer names in the document, or undefined. */
