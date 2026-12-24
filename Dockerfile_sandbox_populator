@@ -25,7 +25,8 @@ COPY apps/cohort/package*.json ./apps/cohort/
 COPY apps/sandbox-populator/package*.json ./apps/sandbox-populator/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Packages' own install scripts do not run; the build steps below run on purpose
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
