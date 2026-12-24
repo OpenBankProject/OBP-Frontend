@@ -23,7 +23,8 @@ COPY apps/portal/package*.json ./apps/portal/
 COPY apps/api-manager/package*.json ./apps/api-manager/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Install without running any package's own scripts; the build steps below run ours
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
