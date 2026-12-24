@@ -16,8 +16,7 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-# Install packages without running their own install scripts
-RUN npm install --ignore-scripts
+# Install exactly the locked versions, without running packages' own scripts
 RUN npm ci --ignore-scripts
 COPY . .
 
