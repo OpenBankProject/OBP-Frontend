@@ -35,7 +35,7 @@ const COOKIE = 'obp_return_to';
 export function safeReturnPath(raw: string | null | undefined): string | null {
 	const safe = safeInternalPath(raw);
 	if (!safe) return null;
-	const url = new URL(safe, 'http://internal.invalid');
+	const url = new URL(safe, 'http://internal.invalid'); // NOSONAR — a made-up base to parse the path, never contacted
 	if (url.pathname === '/' || url.pathname.startsWith('/login') || url.pathname.startsWith('/logout')) return null;
 	return url.pathname + url.search;
 }
