@@ -93,10 +93,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True, help="OBP-API base URL")
     ap.add_argument("--fallback", help="OBP-API that still serves the versions --base switched off")
-    ap.add_argument("--out", default=os.path.join(HERE, "snapshot.json"))
+    ap.add_argument("--out", default=os.path.join(HERE, "snapshot.json"),
+                    help="file to write, inside obp-api-contract/ (default snapshot.json)")
     ap.add_argument("--accept-rebind", action="store_true",
                     help="write the snapshot although calls now match a different operation than before")
     args = ap.parse_args()
+    # read and write the snapshot only inside this folder, after following links
+    here = os.path.realpath(HERE)
+    args.out = os.path.realpath(args.out)
+    if os.path.commonpath([args.out, here]) != here:
+        ap.error(f"--out must be a file inside {here}")
     base = args.base.rstrip("/")
     contract = json.load(open(os.path.join(HERE, "contract.json")))
     calls = contract["calls"]
