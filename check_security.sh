@@ -55,7 +55,7 @@ SCAN_PATHS=(
 )
 
 # ANSI colors only when stdout is a TTY; log file gets plain text.
-if [ -t 1 ]; then
+if [[ -t 1 ]]; then
 	BOLD=$'\033[1m'; RED=$'\033[31m'; YELLOW=$'\033[33m'; GREEN=$'\033[32m'; DIM=$'\033[2m'; RESET=$'\033[0m'
 else
 	BOLD=; RED=; YELLOW=; GREEN=; DIM=; RESET=
@@ -92,7 +92,7 @@ run_scan() {
 	cd "$REPO_ROOT"
 	tracked=$(git ls-files | grep -E '(^|/)\.env($|\.|/)|(^|/)\.env\.local$|(^|/)credentials\.json$|(^|/)id_rsa$|(^|/)\.npmrc$' \
 		| grep -vE '\.env\.example$|\.env\.test\.example$' || true)
-	if [ -n "$tracked" ]; then
+	if [[ -n "$tracked" ]]; then
 		hit "Tracked files that may hold secrets (review):"
 		printf '%s\n' "$tracked" | sed 's/^/  /'
 	else
@@ -104,7 +104,7 @@ run_scan() {
 	pat='(sk-ant-api[a-zA-Z0-9_-]+|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|(password|secret|apiKey|api_key|accessKey|bearer_token)\s*[:=]\s*["'"'"'][A-Za-z0-9+/=_-]{12,}["'"'"'])'
 	hits=$(grep -rInE --include='*.ts' --include='*.svelte' --include='*.js' --include='*.json' "$pat" "${SCAN_PATHS[@]}" 2>/dev/null \
 		| grep -vE '\.env\.example|test/|__tests__|fixture' || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Possible hardcoded credentials (review each — docs often show fake creds):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 40
 	else
@@ -116,7 +116,7 @@ run_scan() {
 	hits=$(grep -rInE --include='*.ts' --include='*.svelte' --include='*.js' \
 		'(^|[^a-zA-Z_\.])eval\s*\(|new\s+Function\s*\(|\{@html\s' "${SCAN_PATHS[@]}" 2>/dev/null \
 		| grep -vE '//.*eval|^\s*\*' || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Dynamic code / HTML rendering (only risky if input is untrusted):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 30
 	else
@@ -128,7 +128,7 @@ run_scan() {
 	hits=$(grep -rInE --include='*.ts' --include='*.js' \
 		'rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED|strictSSL\s*:\s*false|insecure\s*:\s*true' \
 		"${SCAN_PATHS[@]}" 2>/dev/null || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "TLS verification disabled somewhere:"
 		printf '%s\n' "$hits" | sed 's/^/  /'
 	else
@@ -140,7 +140,7 @@ run_scan() {
 	hits=$(grep -rInE --include='*.ts' --include='*.svelte' --include='*.js' \
 		'(console\.(log|debug|info|warn|error)|logger\.(log|debug|info|warn|error))\s*\([^)]*(access_?token|refresh_?token|client_?secret|password|bearer|session_?secret|api_?key)' \
 		"${SCAN_PATHS[@]}" 2>/dev/null | grep -vE 'test/|__tests__|\.test\.' || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Log statements that may leak secrets (review — booleans/lengths are usually fine):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 30
 	else
@@ -150,7 +150,7 @@ run_scan() {
 	############################################################################
 	section "7. Session cookie flags"
 	hits=$(grep -rIn --include='*.ts' -E 'sveltekitSessionHandle|cookie:\s*\{' "${SCAN_PATHS[@]}" 2>/dev/null || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		printf '%s\n' "$hits" | sed 's/^/  /'
 		note "Want: httpOnly:true, secure:true (prod), sameSite:'lax' or 'strict'."
 	else
@@ -165,7 +165,7 @@ run_scan() {
 	hits=$(grep -rInE --include='+server.ts' --include='*.server.ts' \
 		'(fetch|axios|got|http\.(get|post|request))\s*\(\s*`[^`]*\$\{(params|event\.params|url|body|request|searchParams|locals\.params|query|data\.)' \
 		"${SCAN_PATHS[@]}" 2>/dev/null || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Potential SSRF (server fetch with user-controlled URL — verify the base host is fixed/whitelisted):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 30
 	else
@@ -180,7 +180,7 @@ run_scan() {
 	# e.g. /backend/status, /backend/health — flag but note.)
 	missing=""
 	for root in "$REPO_ROOT/apps/portal/src/routes/backend" "$REPO_ROOT/apps/api-manager/src/routes/backend"; do
-		[ -d "$root" ] || continue
+		[[ -d "$root" ]] || continue
 		while IFS= read -r f; do
 			# Recognises: direct locals.session/.user access, getSession() calls,
 			# or the checkAPIAuth/requireAPIAuth helpers (api-manager convention).
@@ -190,7 +190,7 @@ run_scan() {
 		done < <(find "$root" -name '+server.ts' -type f)
 	done
 	missing="$(printf '%s\n' "$missing" | grep -v '^$' || true)"
-	if [ -n "$missing" ]; then
+	if [[ -n "$missing" ]]; then
 		hit "No session/user reference in these /backend/ routes (some may be public by design):"
 		printf '%s\n' "$missing" | sed 's/^/  /' | cap_output 40
 		note "Intentional public routes are fine here: /backend/status, /backend/version, /backend/health."
@@ -205,7 +205,7 @@ run_scan() {
 		'redirect\s*\(\s*3[0-9]{2}\s*,\s*[^"'"'"']' \
 		"${SCAN_PATHS[@]}" 2>/dev/null \
 		| grep -vE "redirect\(\s*3[0-9]{2}\s*,\s*['\"]/" || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Dynamic redirect destinations (verify the URL is on an allow-list, esp. login/OAuth callbacks):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 30
 	else
@@ -215,7 +215,7 @@ run_scan() {
 	############################################################################
 	section "11. Cookie sameSite:'none' check"
 	hits=$(grep -rInE --include='*.ts' "sameSite\s*:\s*['\"]none['\"]" "${SCAN_PATHS[@]}" 2>/dev/null || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Cookies with sameSite:'none' (must also have secure:true, and cross-site use is legitimate):"
 		printf '%s\n' "$hits" | sed 's/^/  /'
 	else
@@ -229,7 +229,7 @@ run_scan() {
 		'https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)[:/]' \
 		"${SCAN_PATHS[@]}" 2>/dev/null \
 		| grep -vE 'test/|__tests__|\.test\.|\.example|docs/|\.md:' || true)
-	if [ -n "$hits" ]; then
+	if [[ -n "$hits" ]]; then
 		hit "Hardcoded dev URLs in code (should come from env or config):"
 		printf '%s\n' "$hits" | sed 's/^/  /' | cap_output 30
 	else
@@ -240,7 +240,7 @@ run_scan() {
 	section "13. Potential debug / admin / dev routes"
 	debug_routes=$(find "$REPO_ROOT/apps/portal/src/routes" "$REPO_ROOT/apps/api-manager/src/routes" \
 		-type d \( -iname 'debug' -o -iname 'admin' -o -iname 'dev' -o -iname '_dev' -o -iname '__debug__' \) 2>/dev/null || true)
-	if [ -n "$debug_routes" ]; then
+	if [[ -n "$debug_routes" ]]; then
 		hit "Routes with debug/admin/dev-ish names (confirm auth required):"
 		printf '%s\n' "$debug_routes" | sed 's/^/  /'
 	else
@@ -254,7 +254,7 @@ run_scan() {
 	rl_hits=$(grep -rInE --include='*.ts' \
 		"from\s+['\"](express-rate-limit|sveltekit-rate-limiter|@upstash/ratelimit|rate-limiter-flexible|slowdown)['\"]" \
 		"${SCAN_PATHS[@]}" 2>/dev/null || true)
-	if [ -n "$rl_hits" ]; then
+	if [[ -n "$rl_hits" ]]; then
 		ok "Rate-limiting references found:"
 		printf '%s\n' "$rl_hits" | sed 's/^/  /' | cap_output 20
 	else

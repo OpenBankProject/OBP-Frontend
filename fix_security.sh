@@ -37,7 +37,7 @@ set -u
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 LOG="$REPO_ROOT/security-fix.log"
 
-if [ -t 1 ]; then
+if [[ -t 1 ]]; then
 	BOLD=$'\033[1m'; RED=$'\033[31m'; GREEN=$'\033[32m'; DIM=$'\033[2m'; RESET=$'\033[0m'
 else
 	BOLD=; RED=; GREEN=; DIM=; RESET=
@@ -74,7 +74,7 @@ run_fix() {
 	section "4. Remaining findings (if any)"
 	# Extract the JSON vuln counts to decide if --force is worth suggesting.
 	remaining=$(npm audit --workspaces --json 2>/dev/null | sed -n 's/.*"total"\s*:\s*\([0-9]*\).*/\1/p' | head -1)
-	if [ -z "${remaining:-}" ] || [ "$remaining" = "0" ]; then
+	if [[ -z "${remaining:-}" || "$remaining" == "0" ]]; then
 		echo "${GREEN}✓ No remaining vulnerabilities.${RESET}"
 	else
 		echo "${RED}!! $remaining vulnerabilit(y|ies) remain.${RESET}"
