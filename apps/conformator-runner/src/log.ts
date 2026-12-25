@@ -18,7 +18,9 @@
 
 /** One line per event, with the time and a level, on standard output (errors on standard error). */
 function line(level: string, message: string): string {
-	return `${new Date().toISOString()} ${level} ${message}`;
+	// Keep each event on one line, whatever text the message holds.
+	const oneLine = message.replace(/\r\n|\r|\n/g, '\\n').replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
+	return `${new Date().toISOString()} ${level} ${oneLine}`;
 }
 
 export const log = {
