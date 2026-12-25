@@ -28,7 +28,13 @@ vi.mock('$lib/oauth/sessionHelper', () => ({
 vi.mock('$lib/server/glossaryCache', () => ({
 	explorerResourceDocUrl: (id: string) => `https://explorer/${id}`
 }));
+// The real toConsentRow, wrapped so a test can see what it is called with.
+vi.mock('$lib/server/consents', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('$lib/server/consents')>();
+	return { ...actual, toConsentRow: vi.fn(actual.toConsentRow) };
+});
 
+import { toConsentRow } from '$lib/server/consents';
 import { load as listLoad } from '$lib/../routes/(protected)/consents/+page.server';
 import { load as detailLoad, actions } from '$lib/../routes/(protected)/consents/[bank_id]/[consent_reference_id]/+page.server';
 
@@ -69,6 +75,18 @@ describe('the Consents list', () => {
 		expect(get.mock.calls[0][0]).toBe('/obp/v7.0.0/management/consents?limit=50&offset=0&consumer_id=consumer-1&status=ACCEPTED');
 		expect(data.consents[0].consent_reference_id).toBe('ref-1');
 		expect(JSON.stringify(data)).not.toMatch(/consent-id-secret|eyJ\.secret\.jwt/);
+	});
+
+	it('gives toConsentRow each consent by itself, without its position or the list', async () => {
+		// Tests that a second parameter added to toConsentRow later would not be filled by .map.
+		vi.mocked(toConsentRow).mockClear();
+		get.mockResolvedValue({ consents: [consent, { ...consent, consent_reference_id: 'ref-2' }] });
+		const data: any = await listLoad({
+			locals: locals([{ role_name: 'CanGetConsentsAtAnyBank', bank_id: '' }]),
+			url: new URL('http://m/consents')
+		} as any);
+		expect(data.consents).toHaveLength(2);
+		for (const call of vi.mocked(toConsentRow).mock.calls) expect(call).toHaveLength(1);
 	});
 
 	it('shows the role alert without calling OBP-API for a user without the role', async () => {

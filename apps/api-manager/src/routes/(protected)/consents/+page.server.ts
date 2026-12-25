@@ -65,7 +65,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   let loadError: string | null = null;
   try {
     const response = await obp_requests.get(consentsListPath(filters), token);
-    consents = ((response?.consents ?? []) as OBPManagedConsent[]).map(toConsentRow);
+    // Each consent is passed on by itself, without its position in the list.
+    consents = ((response?.consents ?? []) as OBPManagedConsent[]).map((raw) => toConsentRow(raw));
     // Only the count is logged: a consent's ids never go into a log.
     logger.debug(`Retrieved ${consents.length} consent(s)`);
   } catch (e) {
