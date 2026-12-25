@@ -15,7 +15,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts # packages may not run their own code on install
 
       - name: Sync SvelteKit
         run: npm run prepare --workspaces --if-present
