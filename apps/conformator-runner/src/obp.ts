@@ -62,7 +62,7 @@ class TokenSource {
 			if (!this.tokenEndpoint) throw new ObpError(`OIDC discovery at ${url} gave no token_endpoint.`, 0);
 		}
 		const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: this.config.clientId, client_secret: this.config.clientSecret });
-		const response = await fetch(this.tokenEndpoint, {
+		const response = await fetch(this.tokenEndpoint, { // NOSONAR — the address comes from OIDC_ISSUER and its discovery, not a user
 			method: 'POST',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
 			body

@@ -92,7 +92,7 @@ async function checkJWKSEndpoint(jwksUri) {
 	console.log(`JWKS URI: ${jwksUri}`);
 
 	try {
-		const response = await fetch(jwksUri);
+		const response = await fetch(jwksUri); // NOSONAR — a command line tool for developers, reading their own OIDC provider
 
 		if (!response.ok) {
 			console.error(`❌ Failed to fetch JWKS: ${response.status} ${response.statusText}`);
@@ -193,7 +193,7 @@ async function testOBPEndpoint(accessToken) {
 	console.log(`Endpoint: ${currentUserUrl}`);
 
 	try {
-		const response = await fetch(currentUserUrl, {
+		const response = await fetch(currentUserUrl, { // NOSONAR — the address comes from the settings, never the command line
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 				Accept: 'application/json'
