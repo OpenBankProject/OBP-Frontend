@@ -16,10 +16,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 @import 'tailwindcss';
-@source "../../../packages/shared/src";
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
-
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton/themes/cerberus';
 
@@ -30,6 +26,11 @@
 @import '../../../packages/shared/obp-theme.css';
 @import '../../../packages/shared/styles.css';
 @import '../../../packages/shared/section-accents.css';
+
+/* below the imports, as a browser skips an @import that follows a rule */
+@source "../../../packages/shared/src";
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
 
 /* for dark mode toggling */
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
