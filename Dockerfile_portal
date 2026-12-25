@@ -68,4 +68,6 @@ COPY --from=builder /app/apps/portal/package.json ./package.json
 COPY --from=builder /app/apps/portal/proto ./proto/
 EXPOSE 3000
 ENV NODE_ENV=production
+# Run the app as the image's ordinary "node" account, which has limited rights
+USER node
 CMD [ "node", "build" ]
