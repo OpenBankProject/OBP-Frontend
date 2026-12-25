@@ -25,10 +25,13 @@ import { readFileSync } from 'fs';
 const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8'));
 const version = packageJson.version;
 
+// Git is run from its fixed place, so no other program named git can run.
+const git = '/usr/bin/git';
+
 // Get git commit hash
 let gitCommit = 'unknown';
 try {
-	gitCommit = execSync('git rev-parse --short HEAD').toString().trim();
+	gitCommit = execSync(`${git} rev-parse --short HEAD`).toString().trim();
 } catch (error) {
 	console.warn('Could not get git commit hash:', error);
 }
@@ -36,7 +39,7 @@ try {
 // Get git branch
 let gitBranch = 'unknown';
 try {
-	gitBranch = execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
+	gitBranch = execSync(`${git} rev-parse --abbrev-ref HEAD`).toString().trim();
 } catch (error) {
 	console.warn('Could not get git branch:', error);
 }
