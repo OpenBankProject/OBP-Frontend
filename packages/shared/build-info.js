@@ -17,6 +17,9 @@
  */
 import { execSync } from 'child_process';
 
+// git by its full location, so no folder on the PATH is searched for it
+const GIT = '/usr/bin/git';
+
 /**
  * Resolve build-time provenance for an app: version, git commit, git branch and build time.
  *
@@ -32,7 +35,7 @@ export function getBuildInfo(version) {
 	let gitCommit = process.env.GIT_COMMIT?.trim().slice(0, 7) || 'unknown';
 	if (gitCommit === 'unknown') {
 		try {
-			gitCommit = execSync('git rev-parse --short HEAD').toString().trim();
+			gitCommit = execSync(`${GIT} rev-parse --short HEAD`).toString().trim();
 		} catch (error) {
 			console.warn('Could not get git commit hash:', error);
 		}
@@ -41,7 +44,7 @@ export function getBuildInfo(version) {
 	let gitBranch = process.env.GIT_BRANCH?.trim() || 'unknown';
 	if (gitBranch === 'unknown') {
 		try {
-			gitBranch = execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
+			gitBranch = execSync(`${GIT} rev-parse --abbrev-ref HEAD`).toString().trim();
 		} catch (error) {
 			console.warn('Could not get git branch:', error);
 		}
