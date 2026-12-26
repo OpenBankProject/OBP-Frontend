@@ -92,7 +92,7 @@ async function checkJWKSEndpoint(jwksUri) {
 	console.log(`JWKS URI: ${jwksUri}`);
 
 	try {
-		const response = await fetch(jwksUri);
+		const response = await fetch(jwksUri); // NOSONAR — a developer's command line tool; the address comes from their own identity provider
 
 		if (!response.ok) {
 			console.error(`❌ Failed to fetch JWKS: ${response.status} ${response.statusText}`);
