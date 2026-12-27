@@ -27,7 +27,7 @@ import { join } from 'node:path';
 export function makeTestCertificates() {
 	const dir = mkdtempSync(join(tmpdir(), 'runner-certs-'));
 	const f = (name: string) => join(dir, name);
-	const ssl = (...args: string[]) => execFileSync('openssl', args, { stdio: 'pipe' });
+	const ssl = (...args: string[]) => execFileSync('openssl', args, { stdio: 'pipe' }); // NOSONAR: test helper; openssl lives in a different folder on each developer's machine
 	ssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', f('ca.key'), '-out', f('ca.crt'), '-days', '1', '-subj', '/CN=Test CA');
 	writeFileSync(f('san.cnf'), 'subjectAltName=DNS:localhost,IP:127.0.0.1\n');
 	for (const [name, cn] of [['server', 'localhost'], ['client', 'runner']]) {

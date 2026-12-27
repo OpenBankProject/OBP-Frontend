@@ -16,7 +16,7 @@ export const bankClientId = 'conformator-runner';
 
 /** Makes the runner's credentials for one system, in the runner's credentials folder. */
 export function makeCredentials(systemId: string): void {
-	execFileSync('bash', ['dev/make-dev-certs.sh', systemId], { cwd: runnerDir, stdio: 'pipe' });
+	execFileSync('bash', ['dev/make-dev-certs.sh', systemId], { cwd: runnerDir, stdio: 'pipe' }); // NOSONAR: end-to-end test helper, run on a developer's machine
 }
 
 function portInUse(port: number): Promise<boolean> {
