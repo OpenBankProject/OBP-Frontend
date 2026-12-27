@@ -27,6 +27,9 @@ const CONFIG = {
 console.log('🔍 OBP OAuth Debug Tool');
 console.log('========================\n');
 
+// What came from the network or the command line, on one line, so it cannot add lines of its own to the output
+const oneLine = (value) => String(value).replace(/\n|\r/g, '');
+
 // Utility function to decode JWT without verification
 function decodeJWT(token) {
 	try {
@@ -62,11 +65,11 @@ async function checkOIDCConfiguration() {
 		const config = await response.json();
 
 		console.log('✅ OIDC Configuration fetched successfully');
-		console.log(`   Issuer: ${config.issuer}`);
-		console.log(`   Authorization Endpoint: ${config.authorization_endpoint}`);
-		console.log(`   Token Endpoint: ${config.token_endpoint}`);
-		console.log(`   JWKS URI: ${config.jwks_uri}`);
-		console.log(`   Userinfo Endpoint: ${config.userinfo_endpoint}`);
+		console.log(`   Issuer: ${oneLine(config.issuer)}`);
+		console.log(`   Authorization Endpoint: ${oneLine(config.authorization_endpoint)}`);
+		console.log(`   Token Endpoint: ${oneLine(config.token_endpoint)}`);
+		console.log(`   JWKS URI: ${oneLine(config.jwks_uri)}`);
+		console.log(`   Userinfo Endpoint: ${oneLine(config.userinfo_endpoint)}`);
 
 		// Check if issuer matches expected
 		if (config.issuer === CONFIG.EXPECTED_ISSUER) {
@@ -74,7 +77,7 @@ async function checkOIDCConfiguration() {
 		} else {
 			console.log(`⚠️  Issuer mismatch:`);
 			console.log(`   Expected: ${CONFIG.EXPECTED_ISSUER}`);
-			console.log(`   Actual: ${config.issuer}`);
+			console.log(`   Actual: ${oneLine(config.issuer)}`);
 		}
 
 		console.log('');
@@ -89,7 +92,7 @@ async function checkOIDCConfiguration() {
 async function checkJWKSEndpoint(jwksUri) {
 	console.log('🔑 Checking JWKS Endpoint');
 	console.log('-------------------------');
-	console.log(`JWKS URI: ${jwksUri}`);
+	console.log(`JWKS URI: ${oneLine(jwksUri)}`);
 
 	try {
 		const response = await fetch(jwksUri); // NOSONAR — a developer's command line tool; the address comes from their own identity provider
@@ -101,7 +104,7 @@ async function checkJWKSEndpoint(jwksUri) {
 
 		const jwks = await response.json();
 		console.log(`✅ JWKS endpoint accessible`);
-		console.log(`   Number of keys: ${jwks.keys ? jwks.keys.length : 0}`);
+		console.log(`   Number of keys: ${oneLine(jwks.keys ? jwks.keys.length : 0)}`);
 
 		if (jwks.keys && jwks.keys.length > 0) {
 			jwks.keys.forEach((key, index) => {
@@ -169,7 +172,7 @@ function analyzeJWT(token, oidcConfig) {
 		} else {
 			console.log('❌ Token issuer MISMATCH:');
 			console.log(`   Token issuer: ${payload.iss}`);
-			console.log(`   OIDC issuer: ${oidcConfig.issuer}`);
+			console.log(`   OIDC issuer: ${oneLine(oidcConfig.issuer)}`);
 		}
 	}
 
@@ -193,7 +196,7 @@ async function testOBPEndpoint(accessToken) {
 	console.log(`Endpoint: ${currentUserUrl}`);
 
 	try {
-		const response = await fetch(currentUserUrl, {
+		const response = await fetch(currentUserUrl, { // NOSONAR — a developer's command line tool; the address is their own OBP-API, from their environment
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 				Accept: 'application/json'
@@ -205,13 +208,13 @@ async function testOBPEndpoint(accessToken) {
 		if (response.ok) {
 			const user = await response.json();
 			console.log('✅ Successfully accessed OBP API');
-			console.log(`   User ID: ${user.user_id}`);
-			console.log(`   Email: ${user.email}`);
-			console.log(`   Username: ${user.username || 'N/A'}`);
+			console.log(`   User ID: ${oneLine(user.user_id)}`);
+			console.log(`   Email: ${oneLine(user.email)}`);
+			console.log(`   Username: ${oneLine(user.username || 'N/A')}`);
 		} else {
 			const errorText = await response.text();
 			console.log('❌ OBP API request failed');
-			console.log(`   Response: ${errorText}`);
+			console.log(`   Response: ${oneLine(errorText)}`);
 
 			// Try to parse error details
 			try {
@@ -250,17 +253,17 @@ function showRecommendations(oidcConfig, jwtPayload) {
 	if (jwtPayload && oidcConfig.issuer !== jwtPayload.iss) {
 		console.log('1. ❌ Issuer mismatch detected');
 		console.log('   - Update OBP API configuration to expect issuer:', jwtPayload.iss);
-		console.log('   - OR update OIDC provider to issue tokens with issuer:', oidcConfig.issuer);
+		console.log('   - OR update OIDC provider to issue tokens with issuer:', oneLine(oidcConfig.issuer));
 	}
 
 	console.log('2. 🔍 Check OBP API server configuration:');
-	console.log(`   - Ensure OBP API can reach: ${oidcConfig.jwks_uri}`);
-	console.log(`   - Verify issuer is configured as: ${oidcConfig.issuer}`);
-	console.log(`   - Check if JWKS URI is configured as: ${oidcConfig.jwks_uri}`);
+	console.log(`   - Ensure OBP API can reach: ${oneLine(oidcConfig.jwks_uri)}`);
+	console.log(`   - Verify issuer is configured as: ${oneLine(oidcConfig.issuer)}`);
+	console.log(`   - Check if JWKS URI is configured as: ${oneLine(oidcConfig.jwks_uri)}`);
 
 	console.log('\n3. 🔧 Network connectivity checks:');
 	console.log('   - Test JWKS endpoint from OBP API server:');
-	console.log(`     curl ${oidcConfig.jwks_uri}`);
+	console.log(`     curl ${oneLine(oidcConfig.jwks_uri)}`);
 	console.log('   - Check firewall rules between OBP API and OIDC provider');
 
 	console.log('\n4. 📝 Environment variables to verify:');
