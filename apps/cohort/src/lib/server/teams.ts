@@ -34,7 +34,7 @@ const memberPath = (organisationId: string, memberUserId: string) => `${organisa
 /** The Organisations the logged-in User belongs to, with their role in each. */
 export async function myOrganisations(userToken: string): Promise<MyOrganisation[]> {
 	const response = await obpRequests.get(MY, userToken);
-	return ((response?.organisations ?? []) as Record<string, unknown>[]).map(myOrganisationOf);
+	return ((response?.organisations ?? []) as Record<string, unknown>[]).map((organisationJson) => myOrganisationOf(organisationJson));
 }
 
 /** A new team, at SYS, with the logged-in User as its first admin. Returns its id. */
@@ -48,7 +48,7 @@ export async function createTeam(userToken: string, details: { name: string; web
 /** A team's members, read by one of its members. */
 export async function teamMembers(organisationId: string, userToken: string): Promise<OrganisationMember[]> {
 	const response = await obpRequests.get(`${organisationPath(organisationId)}/members`, userToken);
-	return sortedMembers(((response?.members ?? []) as Record<string, unknown>[]).map(memberOf));
+	return sortedMembers(((response?.members ?? []) as Record<string, unknown>[]).map((memberJson) => memberOf(memberJson)));
 }
 
 /** Add a person to a team by their OBP user_id. Only an admin of the team may. */
@@ -75,5 +75,5 @@ export async function teamForStaff(organisationId: string, staffToken: string): 
 /** A team's members, read with the staff member's own Role. */
 export async function teamMembersForStaff(organisationId: string, staffToken: string): Promise<OrganisationMember[]> {
 	const response = await obpRequests.get(`${MANAGEMENT}/${encodeURIComponent(organisationId)}/members`, staffToken);
-	return sortedMembers(((response?.members ?? []) as Record<string, unknown>[]).map(memberOf));
+	return sortedMembers(((response?.members ?? []) as Record<string, unknown>[]).map((memberJson) => memberOf(memberJson)));
 }

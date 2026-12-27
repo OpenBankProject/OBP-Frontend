@@ -24,7 +24,7 @@ const base = () => `/obp/v7.0.0/management/banks/${encodeURIComponent(cohortSpac
 
 export async function policies(token: string): Promise<RetentionPolicy[]> {
 	const response = await obpRequests.get(`${base()}/retention-policies`, token);
-	return ((response?.retention_policies ?? []) as Record<string, unknown>[]).map(policyOf);
+	return ((response?.retention_policies ?? []) as Record<string, unknown>[]).map((policyJson) => policyOf(policyJson));
 }
 
 export const createPolicy = (body: Record<string, unknown>, token: string) => obpRequests.post(`${base()}/retention-policies`, body, token);
