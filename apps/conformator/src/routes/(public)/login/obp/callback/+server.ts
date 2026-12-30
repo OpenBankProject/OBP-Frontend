@@ -18,6 +18,7 @@
 import { redirect } from '@sveltejs/kit';
 import { createLogger } from '@obp/shared/utils';
 import { takeReturnTo } from '@obp/shared/server/auth';
+import { takeCodeVerifier } from '@obp/shared/server/oauth';
 import { OAUTH_STATE_COOKIE, oauth2ProviderFactory } from '$lib/server/oauth';
 import { obpRequests } from '$lib/server/obp';
 import { loginErrorUrl } from '$lib/server/loginErrors';
@@ -32,6 +33,7 @@ const logger = createLogger('ConformanceLoginCallback');
 export const GET: RequestHandler = async ({ url, cookies, locals }) => {
 	const storedState = cookies.get(OAUTH_STATE_COOKIE);
 	cookies.delete(OAUTH_STATE_COOKIE, { path: '/' });
+	const codeVerifier = takeCodeVerifier(cookies, OAUTH_STATE_COOKIE);
 
 	const providerError = url.searchParams.get('error');
 	if (providerError) {
@@ -56,7 +58,7 @@ export const GET: RequestHandler = async ({ url, cookies, locals }) => {
 	let refreshToken: string | undefined;
 	let idToken: string | undefined;
 	try {
-		const tokens = await client.validateAuthorizationCode(tokenEndpoint, code, null);
+		const tokens = await client.validateAuthorizationCode(tokenEndpoint, code, codeVerifier);
 		try {
 			idToken = tokens.idToken();
 		} catch {

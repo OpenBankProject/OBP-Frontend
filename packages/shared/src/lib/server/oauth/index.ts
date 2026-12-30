@@ -36,5 +36,6 @@ export type {
 	OAuth2AccessTokenPayload,
 	SessionOAuthStorageData
 } from './types.js';
+export { startAuthorization, takeCodeVerifier } from './pkce.js';
 export { getApplicationAccessToken, requestApplicationAccessToken } from './applicationToken.js';
 export type { ApplicationTokenResult } from './applicationToken.js';

@@ -16,6 +16,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import { takeReturnTo } from '$lib/server/auth/returnTo';
+import { takeCodeVerifier } from '@obp/shared/server/oauth';
 import { createLogger } from '@obp/shared/utils';
 const logger = createLogger('OBPLoginCallback');
 import { oauth2ProviderFactory } from '$lib/oauth/providerFactory';
@@ -65,6 +66,8 @@ export async function GET(event: RequestEvent): Promise<Response> {
 	}
 
 	const storedState = event.cookies.get('obp_oauth_state');
+
+	const codeVerifier = takeCodeVerifier(event.cookies, 'obp_oauth_state');
 	const code = event.url.searchParams.get('code');
 	const recievedState = event.url.searchParams.get('state');
 
@@ -145,7 +148,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 
 	let tokens: OAuth2Tokens;
 	try {
-		tokens = await oauthClient.validateAuthorizationCode(token_endpoint, code, null);
+		tokens = await oauthClient.validateAuthorizationCode(token_endpoint, code, codeVerifier);
 	} catch (e: any) {
 		logger.error('Error validating authorization code:', e);
 		
