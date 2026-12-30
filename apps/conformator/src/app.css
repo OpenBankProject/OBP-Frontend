@@ -16,9 +16,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 @import 'tailwindcss';
-@source "../../../packages/shared/src";
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
 
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton/themes/cerberus';
@@ -26,6 +23,10 @@
 @import '@skeletonlabs/skeleton-svelte';
 @import '../../../packages/shared/obp-theme.css';
 @import '../../../packages/shared/styles.css';
+
+@source "../../../packages/shared/src";
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
 

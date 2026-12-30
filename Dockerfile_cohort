@@ -24,7 +24,8 @@ COPY apps/api-manager/package*.json ./apps/api-manager/
 COPY apps/cohort/package*.json ./apps/cohort/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Install without running packages' own scripts; shared's prepare runs below
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
@@ -62,4 +63,6 @@ EXPOSE 3000
 ENV NODE_ENV=production
 # Room for an applicant's document upload (up to 5 MB) in a form post; adapter-node's default is 512K.
 ENV BODY_SIZE_LIMIT=6M
+# Run the app as the image's ordinary account, which cannot change the image
+USER node
 CMD [ "node", "build" ]

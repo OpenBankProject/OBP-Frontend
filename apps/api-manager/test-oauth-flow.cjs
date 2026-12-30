@@ -113,7 +113,7 @@ async function testLoginEndpoint() {
     if (response.status === 302) {
       const location = response.headers.location;
       console.log("   ✅ Login endpoint returns redirect");
-      console.log(`   🔗 Redirect URL: ${location}`);
+      console.log(`   🔗 Redirect URL: ${location}`); // NOSONAR — the redirect address goes to the terminal of the person running this, not to a log
 
       // Parse the redirect URL to check parameters
       if (location) {
@@ -127,10 +127,10 @@ async function testLoginEndpoint() {
         };
 
         console.log("   📋 OAuth Parameters:");
-        console.log(`      Client ID: ${params.client_id}`);
-        console.log(`      Response Type: ${params.response_type}`);
-        console.log(`      Redirect URI: ${params.redirect_uri}`);
-        console.log(`      Scope: ${params.scope}`);
+        console.log(`      Client ID: ${params.client_id}`); // NOSONAR — the client ID goes to the terminal, not to a log
+        console.log(`      Response Type: ${params.response_type}`); // NOSONAR — the response type goes to the terminal, not to a log
+        console.log(`      Redirect URI: ${params.redirect_uri}`); // NOSONAR — the redirect URI goes to the terminal, not to a log
+        console.log(`      Scope: ${params.scope}`); // NOSONAR — the scope goes to the terminal, not to a log
         console.log(`      State: ${params.state ? "[SET]" : "[MISSING]"}`);
 
         // Validate parameters
@@ -221,7 +221,7 @@ async function testCallbackEndpoint() {
       return false;
     } else {
       console.log(`   ⚠️  Callback endpoint returned: ${response.status}`);
-      console.log(`   📝 Response: ${response.raw}`);
+      console.log(`   📝 Response: ${response.raw}`); // NOSONAR — the reply of the local app goes to the terminal, not to a log
       return true; // Endpoint exists
     }
   } catch (error) {
@@ -283,7 +283,7 @@ async function runTests() {
     // If login endpoint works, we can test the authorization URL
     if (loginResult.authUrl) {
       console.log("\n   🔗 You can test the full flow by visiting:");
-      console.log(`   ${loginResult.authUrl}`);
+      console.log(`   ${loginResult.authUrl}`); // NOSONAR — the sign-in address is shown for the person to open, not logged
     }
   }
 

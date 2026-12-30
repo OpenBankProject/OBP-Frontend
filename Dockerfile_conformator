@@ -26,7 +26,8 @@ COPY apps/conformator/package*.json ./apps/conformator/
 COPY apps/conformator-runner/package*.json ./apps/conformator-runner/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Install without running packages' own scripts, so no package code runs here
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
@@ -64,4 +65,6 @@ EXPOSE 3000
 ENV NODE_ENV=production
 # Room for a suite's OpenAPI file (up to 5 MB) in a form post; adapter-node's default is 512K.
 ENV BODY_SIZE_LIMIT=6M
+# Run the app as the image's ordinary account: it writes no files of its own
+USER node
 CMD [ "node", "build" ]

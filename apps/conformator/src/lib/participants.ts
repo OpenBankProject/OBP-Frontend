@@ -32,7 +32,7 @@ export function currentStage(decisions: StageRecord[]): ParticipantStage | null 
 	const when = (d: StageRecord) => String(d.decided_at || d.created_at || '');
 	const known = decisions.filter((d) => isOneOf(PARTICIPANT_STAGES, d.stage));
 	if (known.length === 0) return null;
-	const latest = known.reduce((a, b) => (when(b) >= when(a) ? b : a));
+	const latest = known.reduce((a, b) => (when(b) >= when(a) ? b : a), known[0]);
 	return latest.stage as ParticipantStage;
 }
 

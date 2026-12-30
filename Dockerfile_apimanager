@@ -23,7 +23,8 @@ COPY apps/portal/package*.json ./apps/portal/
 COPY apps/api-manager/package*.json ./apps/api-manager/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Install without running any package's own scripts; the build steps below run ours
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
@@ -72,4 +73,6 @@ EXPOSE 3003
 ENV NODE_ENV=production
 # No request body limit of the app's own (adapter-node's default is 512K): OBP-API limits file sizes
 ENV BODY_SIZE_LIMIT=Infinity
+# Run the app as the image's ordinary account: it only reads its files
+USER node
 CMD [ "node", "build" ]

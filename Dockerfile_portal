@@ -23,7 +23,8 @@ COPY apps/portal/package*.json ./apps/portal/
 COPY apps/api-manager/package*.json ./apps/api-manager/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# install packages without running their own scripts
+RUN npm ci --ignore-scripts
 
 # Copy full source
 COPY packages/shared/ ./packages/shared/
@@ -67,4 +68,6 @@ COPY --from=builder /app/apps/portal/package.json ./package.json
 COPY --from=builder /app/apps/portal/proto ./proto/
 EXPOSE 3000
 ENV NODE_ENV=production
+# Run the app as the image's ordinary "node" account, which has limited rights
+USER node
 CMD [ "node", "build" ]

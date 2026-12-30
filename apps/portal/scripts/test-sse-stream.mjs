@@ -35,6 +35,8 @@ if (!SESSION_COOKIE) {
 }
 
 const path = `/api/chat/${ROOM_ID}/stream`;
+// The body as the server sent it, on one line, so it cannot add lines of its own to the output
+const oneLine = (value) => String(value).replace(/\n|\r/g, '');
 
 console.log(`→ GET http://${HOST}:${PORT}${path}`);
 console.log(`  Cookie: ${SESSION_COOKIE.replace(/=.*/, '=<redacted>')}`);
@@ -64,7 +66,7 @@ const req = http.request(
 			let body = '';
 			res.on('data', (chunk) => (body += chunk));
 			res.on('end', () => {
-				console.log('Body:', body);
+				console.log('Body:', oneLine(body));
 				process.exit(res.statusCode === 401 ? 2 : 1);
 			});
 			return;

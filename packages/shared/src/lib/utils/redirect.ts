@@ -17,7 +17,7 @@
  */
 
 // A base that can never be a real site, so the origin check below can only pass for a path on this site.
-const INTERNAL_BASE = 'http://internal.invalid';
+const INTERNAL_BASE = 'http://internal.invalid'; // NOSONAR — a made-up base used only to parse a path, never contacted
 
 // Control characters (tab, newline, ...) are removed by browsers when they read a Location header,
 // so `/\t/evil.com` arrives as `//evil.com`. Backslashes are read as forward slashes.

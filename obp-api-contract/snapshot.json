@@ -3,10 +3,10 @@
  "obp_api": {
   "http://localhost:8080": {
    "version": "v7.0.0",
-   "git_commit": "ea6b79796d19f4b26f7ba5ed876a82da29e7cb4c"
+   "git_commit": "aa4946f805afc6be01cb6989dd0583376584f989"
   }
  },
- "taken_at": "2026-11-29T12:22:27Z",
+ "taken_at": "2026-12-30T15:20:34Z",
  "endpoints": [
   {
    "verb": "GET",
@@ -1026,6 +1026,7 @@
     "created_at",
     "event_id",
     "event_name",
+    "last_http_status",
     "status",
     "updated_at"
    ]
@@ -1041,6 +1042,7 @@
     "created_at",
     "event_id",
     "event_name",
+    "last_http_status",
     "status",
     "updated_at"
    ]
@@ -1389,6 +1391,43 @@
    ]
   },
   {
+   "verb": "GET",
+   "path": "/obp/v6.0.0/management/abac-rules-schema",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv6.0.0-getAbacRuleSchema",
+   "documented_path": "/obp/v6.0.0/management/abac-rules-schema",
+   "fields": [
+    "available_operators",
+    "available_operators[]",
+    "examples",
+    "examples[]",
+    "examples[].description",
+    "examples[].is_active",
+    "examples[].policy",
+    "examples[].rule_code",
+    "examples[].rule_language",
+    "examples[].rule_name",
+    "notes",
+    "notes[]",
+    "object_types",
+    "object_types[]",
+    "object_types[].description",
+    "object_types[].name",
+    "object_types[].properties",
+    "object_types[].properties[]",
+    "object_types[].properties[].description",
+    "object_types[].properties[].name",
+    "object_types[].properties[].type",
+    "parameters",
+    "parameters[]",
+    "parameters[].category",
+    "parameters[].description",
+    "parameters[].name",
+    "parameters[].required",
+    "parameters[].type"
+   ]
+  },
+  {
    "verb": "POST",
    "path": "/obp/v6.0.0/management/abac-rules/validate",
    "docs_from": "http://localhost:8080",
@@ -1556,10 +1595,10 @@
   },
   {
    "verb": "GET",
-   "path": "/obp/v6.0.0/banks/BANK_ID/accounts/ACCOUNT_ID/views/VIEW_ID/users-with-access",
+   "path": "/obp/v6.0.0/banks/BANK_ID/users-with-account-access",
    "docs_from": "http://localhost:8080",
    "operation_id": "OBPv6.0.0-getUsersWithAccountAccess",
-   "documented_path": "/obp/v6.0.0/banks/BANK_ID/accounts/ACCOUNT_ID/views/VIEW_ID/users-with-access",
+   "documented_path": "/obp/v6.0.0/banks/BANK_ID/users-with-account-access",
    "fields": [
     "users",
     "users[]",
@@ -2098,9 +2137,7 @@
    "docs_from": "http://localhost:8080",
    "operation_id": "OBPv4.0.0-deleteMyApiCollectionEndpointById",
    "documented_path": "/obp/v5.1.0/my/api-collection-ids/API_COLLECTION_ID/api-collection-endpoint-ids/API_COLLECTION_ENDPOINT_ID",
-   "fields": [
-    "value"
-   ]
+   "fields": []
   },
   {
    "verb": "GET",
@@ -7294,6 +7331,7 @@
     "retention_archive_entries[]",
     "retention_archive_entries[].archived_at",
     "retention_archive_entries[].bank_id",
+    "retention_archive_entries[].content_size_in_bytes",
     "retention_archive_entries[].delete_after",
     "retention_archive_entries[].entity_name",
     "retention_archive_entries[].has_content",
@@ -7314,6 +7352,7 @@
    "fields": [
     "archived_at",
     "bank_id",
+    "content_size_in_bytes",
     "data",
     "data.data",
     "data.data.status",
@@ -7340,6 +7379,7 @@
    "fields": [
     "archived_at",
     "bank_id",
+    "content_size_in_bytes",
     "data",
     "data.data",
     "data.data.status",
@@ -7555,8 +7595,10 @@
     "distinct_consent_count",
     "distinct_consumer_count",
     "distinct_user_count",
+    "error_count",
     "maximum_response_time",
-    "minimum_response_time"
+    "minimum_response_time",
+    "percentile_95_response_time"
    ]
   },
   {
@@ -7641,8 +7683,10 @@
     "distinct_consent_count",
     "distinct_consumer_count",
     "distinct_user_count",
+    "error_count",
     "maximum_response_time",
-    "minimum_response_time"
+    "minimum_response_time",
+    "percentile_95_response_time"
    ]
   },
   {
@@ -7673,8 +7717,10 @@
     "distinct_consent_count",
     "distinct_consumer_count",
     "distinct_user_count",
+    "error_count",
     "maximum_response_time",
-    "minimum_response_time"
+    "minimum_response_time",
+    "percentile_95_response_time"
    ]
   },
   {
@@ -8068,6 +8114,9 @@
     "rate_limiters[].limits[].per_day",
     "rate_limiters[].limits[].per_hour",
     "rate_limiters[].limits[].per_minute",
+    "rate_limiters[].limits[].per_month",
+    "rate_limiters[].limits[].per_second",
+    "rate_limiters[].limits[].per_week",
     "rate_limiters[].limits[].scope",
     "rate_limiters[].mode",
     "rate_limiters[].name",
@@ -9315,8 +9364,10 @@
     "distinct_consent_count",
     "distinct_consumer_count",
     "distinct_user_count",
+    "error_count",
     "maximum_response_time",
-    "minimum_response_time"
+    "minimum_response_time",
+    "percentile_95_response_time"
    ]
   },
   {
@@ -9339,9 +9390,7 @@
    "docs_from": "http://localhost:8080",
    "operation_id": "OBPv4.0.0-deleteMyApiCollection",
    "documented_path": "/obp/v5.1.0/my/api-collections/API_COLLECTION_ID",
-   "fields": [
-    "value"
-   ]
+   "fields": []
   },
   {
    "verb": "PUT",
@@ -9911,6 +9960,7 @@
     "description",
     "hide_metadata_if_alias_used",
     "id",
+    "is_firehose",
     "is_public",
     "is_system",
     "metadata_view",
@@ -10259,6 +10309,7 @@
     "description",
     "hide_metadata_if_alias_used",
     "id",
+    "is_firehose",
     "is_public",
     "is_system",
     "metadata_view",
@@ -12444,7 +12495,7 @@
   {
    "verb": "PUT",
    "path": "/obp/v7.0.0/my/consents/CONSENT_ID/account-access",
-   "docs_from": "https://api.obp.test:18443",
+   "docs_from": "http://localhost:8080",
    "operation_id": "OBPv7.0.0-updateMyConsentAccountAccess",
    "documented_path": "/obp/v7.0.0/my/consents/CONSENT_ID/account-access",
    "fields": [
@@ -12991,6 +13042,7 @@
     "views[].description",
     "views[].hide_metadata_if_alias_used",
     "views[].id",
+    "views[].is_firehose",
     "views[].is_public",
     "views[].is_system",
     "views[].metadata_view",
@@ -13088,6 +13140,7 @@
     "views[].description",
     "views[].hide_metadata_if_alias_used",
     "views[].id",
+    "views[].is_firehose",
     "views[].is_public",
     "views[].is_system",
     "views[].metadata_view",
@@ -13477,9 +13530,7 @@
    "docs_from": "http://localhost:8080",
    "operation_id": "OBPv4.0.0-deleteMyApiCollection",
    "documented_path": "/obp/v5.1.0/my/api-collections/API_COLLECTION_ID",
-   "fields": [
-    "value"
-   ]
+   "fields": []
   },
   {
    "verb": "DELETE",
@@ -13487,9 +13538,7 @@
    "docs_from": "http://localhost:8080",
    "operation_id": "OBPv4.0.0-deleteMyApiCollectionEndpointById",
    "documented_path": "/obp/v5.1.0/my/api-collection-ids/API_COLLECTION_ID/api-collection-endpoint-ids/API_COLLECTION_ENDPOINT_ID",
-   "fields": [
-    "value"
-   ]
+   "fields": []
   },
   {
    "verb": "GET",
@@ -17775,6 +17824,351 @@
     "user_id",
     "username"
    ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/consents",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-getConsents",
+   "documented_path": "/obp/v7.0.0/management/consents",
+   "fields": [
+    "consents",
+    "consents[]",
+    "consents[].access",
+    "consents[].access.accounts",
+    "consents[].access.accounts[]",
+    "consents[].access.accounts[].iban",
+    "consents[].api_standard",
+    "consents[].api_version",
+    "consents[].consent_reference_id",
+    "consents[].consumer_id",
+    "consents[].created",
+    "consents[].created_by_user_id",
+    "consents[].entitlements",
+    "consents[].entitlements[]",
+    "consents[].expires",
+    "consents[].last_action_date",
+    "consents[].last_usage_date",
+    "consents[].status",
+    "consents[].valid_from",
+    "consents[].views",
+    "consents[].views[]",
+    "consents[].views[].account_id",
+    "consents[].views[].bank_id",
+    "consents[].views[].view_id",
+    "number_of_rows"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-getConsentAtBank",
+   "documented_path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "fields": [
+    "access",
+    "access.accounts",
+    "access.accounts[]",
+    "access.accounts[].iban",
+    "api_standard",
+    "api_version",
+    "consent_reference_id",
+    "consumer_id",
+    "created",
+    "created_by_user_id",
+    "entitlements",
+    "entitlements[]",
+    "expires",
+    "last_action_date",
+    "last_usage_date",
+    "status",
+    "valid_from",
+    "views",
+    "views[]",
+    "views[].account_id",
+    "views[].bank_id",
+    "views[].view_id"
+   ]
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-revokeConsentAtBank",
+   "documented_path": "/obp/v7.0.0/management/banks/BANK_ID/consents/CONSENT_REFERENCE_ID",
+   "fields": [
+    "access",
+    "access.accounts",
+    "access.accounts[]",
+    "access.accounts[].iban",
+    "api_standard",
+    "api_version",
+    "consent_reference_id",
+    "consumer_id",
+    "created",
+    "created_by_user_id",
+    "entitlements",
+    "entitlements[]",
+    "expires",
+    "last_action_date",
+    "last_usage_date",
+    "status",
+    "valid_from",
+    "views",
+    "views[]",
+    "views[].account_id",
+    "views[].bank_id",
+    "views[].view_id"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v5.1.0/regulated-entities",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-regulatedEntities",
+   "documented_path": "/obp/v5.1.0/regulated-entities",
+   "fields": [
+    "entities",
+    "entities[]",
+    "entities[].attributes",
+    "entities[].attributes[]",
+    "entities[].attributes[].attributeType",
+    "entities[].attributes[].name",
+    "entities[].attributes[].value",
+    "entities[].certificate_authority_ca_owner_id",
+    "entities[].entity_address",
+    "entities[].entity_certificate_public_key",
+    "entities[].entity_code",
+    "entities[].entity_country",
+    "entities[].entity_id",
+    "entities[].entity_name",
+    "entities[].entity_post_code",
+    "entities[].entity_town_city",
+    "entities[].entity_type",
+    "entities[].entity_web_site",
+    "entities[].services",
+    "entities[].services[]",
+    "entities[].services[].CY",
+    "entities[].services[].CY[]",
+    "entities[].services[].CY[].s"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v5.1.0/regulated-entities",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-createRegulatedEntity",
+   "documented_path": "/obp/v5.1.0/regulated-entities",
+   "fields": [
+    "attributes",
+    "attributes[]",
+    "attributes[].attributeType",
+    "attributes[].name",
+    "attributes[].value",
+    "certificate_authority_ca_owner_id",
+    "entity_address",
+    "entity_certificate_public_key",
+    "entity_code",
+    "entity_country",
+    "entity_id",
+    "entity_name",
+    "entity_post_code",
+    "entity_town_city",
+    "entity_type",
+    "entity_web_site",
+    "services",
+    "services[]",
+    "services[].CY",
+    "services[].CY[]",
+    "services[].CY[].s"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-getRegulatedEntityById",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID",
+   "fields": [
+    "attributes",
+    "attributes[]",
+    "attributes[].attributeType",
+    "attributes[].name",
+    "attributes[].value",
+    "certificate_authority_ca_owner_id",
+    "entity_address",
+    "entity_certificate_public_key",
+    "entity_code",
+    "entity_country",
+    "entity_id",
+    "entity_name",
+    "entity_post_code",
+    "entity_town_city",
+    "entity_type",
+    "entity_web_site",
+    "services",
+    "services[]",
+    "services[].CY",
+    "services[].CY[]",
+    "services[].CY[].s"
+   ]
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-deleteRegulatedEntity",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID",
+   "fields": []
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-getAllRegulatedEntityAttributes",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes",
+   "fields": [
+    "attributes",
+    "attributes[]",
+    "attributes[].attribute_type",
+    "attributes[].is_active",
+    "attributes[].name",
+    "attributes[].regulated_entity_attribute_id",
+    "attributes[].regulated_entity_id",
+    "attributes[].value"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-createRegulatedEntityAttribute",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes",
+   "fields": [
+    "attribute_type",
+    "is_active",
+    "name",
+    "regulated_entity_attribute_id",
+    "regulated_entity_id",
+    "value"
+   ]
+  },
+  {
+   "verb": "PUT",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes/REGULATED_ENTITY_ATTRIBUTE_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-updateRegulatedEntityAttribute",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes/REGULATED_ENTITY_ATTRIBUTE_ID",
+   "fields": [
+    "attribute_type",
+    "is_active",
+    "name",
+    "regulated_entity_attribute_id",
+    "regulated_entity_id",
+    "value"
+   ]
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes/REGULATED_ENTITY_ATTRIBUTE_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv5.1.0-deleteRegulatedEntityAttribute",
+   "documented_path": "/obp/v5.1.0/regulated-entities/REGULATED_ENTITY_ID/attributes/REGULATED_ENTITY_ATTRIBUTE_ID",
+   "fields": []
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/consumers/CONSUMER_ID/scopes",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-addScope",
+   "documented_path": "/obp/v7.0.0/consumers/CONSUMER_ID/scopes",
+   "fields": [
+    "bank_id",
+    "role_name",
+    "scope_id"
+   ]
+  },
+  {
+   "verb": "GET",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-getGateyLimits",
+   "documented_path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "fields": [
+    "gatey_limits",
+    "gatey_limits[]",
+    "gatey_limits[].bank_id",
+    "gatey_limits[].consumer_id",
+    "gatey_limits[].created_at",
+    "gatey_limits[].created_by_user_id",
+    "gatey_limits[].from_date",
+    "gatey_limits[].gatey_limit_id",
+    "gatey_limits[].max_concurrent_streams",
+    "gatey_limits[].model_group",
+    "gatey_limits[].per_day",
+    "gatey_limits[].per_hour",
+    "gatey_limits[].per_minute",
+    "gatey_limits[].per_month",
+    "gatey_limits[].to_date",
+    "gatey_limits[].unit",
+    "gatey_limits[].updated_at"
+   ]
+  },
+  {
+   "verb": "POST",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-createGateyLimit",
+   "documented_path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits",
+   "fields": [
+    "bank_id",
+    "consumer_id",
+    "created_at",
+    "created_by_user_id",
+    "from_date",
+    "gatey_limit_id",
+    "max_concurrent_streams",
+    "model_group",
+    "per_day",
+    "per_hour",
+    "per_minute",
+    "per_month",
+    "to_date",
+    "unit",
+    "updated_at"
+   ]
+  },
+  {
+   "verb": "PUT",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-updateGateyLimit",
+   "documented_path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "fields": [
+    "bank_id",
+    "consumer_id",
+    "created_at",
+    "created_by_user_id",
+    "from_date",
+    "gatey_limit_id",
+    "max_concurrent_streams",
+    "model_group",
+    "per_day",
+    "per_hour",
+    "per_minute",
+    "per_month",
+    "to_date",
+    "unit",
+    "updated_at"
+   ]
+  },
+  {
+   "verb": "DELETE",
+   "path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "docs_from": "http://localhost:8080",
+   "operation_id": "OBPv7.0.0-deleteGateyLimit",
+   "documented_path": "/obp/v7.0.0/management/consumers/CONSUMER_ID/gatey-limits/GATEY_LIMIT_ID",
+   "fields": []
   }
  ]
 }

@@ -25,7 +25,7 @@ const DECLARE_EVERY_MS = 10 * 60 * 1000;
 
 /** The participants' spaces, from the participant register in the central space. */
 export function spacesOf(participants: EntityRecord[]): string[] {
-	return [...new Set(participants.map((p) => String(p.space_id ?? '')).filter(Boolean))].sort();
+	return [...new Set(participants.map((p) => String(p.space_id ?? '')).filter(Boolean))].sort(); // NOSONAR — ids only need a fixed order to spot a change
 }
 
 /**
@@ -104,7 +104,8 @@ export class Poller {
 	private async declare(spaces: string[]): Promise<void> {
 		const key = spaces.join(',');
 		if (key === this.declaredFor && Date.now() - this.declaredAt < DECLARE_EVERY_MS) return;
-		const scopes = [...runnerCentralScopes(this.deps.centralSpace), ...spaces.flatMap(runnerSpaceScopes)];
+		// give each space name alone, not its position in the list
+		const scopes = [...runnerCentralScopes(this.deps.centralSpace), ...spaces.flatMap((space) => runnerSpaceScopes(space))];
 		const answer = await this.deps.obp.declarePlatformApp(scopes, this.deps.version);
 		log.info(`Platform App declaration of ${scopes.length} Scopes for ${spaces.length} participant spaces: ${answer}.`);
 		this.declaredFor = key;

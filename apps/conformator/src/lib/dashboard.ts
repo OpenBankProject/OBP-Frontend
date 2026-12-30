@@ -74,7 +74,7 @@ export function buildDashboard(input: DashboardInput) {
 			space_id: String(p.space_id),
 			valid_reports: input.reports.filter((r) => r.participant_id === id && r.standing === 'valid').map((r) => String(r.content?.suite?.code ?? '')),
 			runs_last_30_days: space ? runs.filter((r) => String(r.created_at ?? '') >= since).length : null,
-			last_run_at: space ? (runs.map((r) => String(r.created_at ?? '')).sort().at(-1) ?? null) : null,
+			last_run_at: space ? (runs.map((r) => String(r.created_at ?? '')).sort((a, b) => a.localeCompare(b)).at(-1) ?? null) : null,
 			open_submissions: space ? space.openSubmissions : null
 		};
 	});

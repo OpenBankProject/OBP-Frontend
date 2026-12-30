@@ -30,16 +30,16 @@ VERSION="${OPENID_SUITE_VERSION:-release-v5.3.4}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/conformance-suite"
 
-if [ "${1:-}" = "stop" ]; then
+if [[ "${1:-}" = "stop" ]]; then
 	(cd "$SRC" && docker compose down)
 	exit 0
 fi
 
-if [ ! -d "$SRC" ]; then
+if [[ ! -d "$SRC" ]]; then
 	git clone --depth 1 --branch "$VERSION" https://gitlab.com/openid/conformance-suite.git "$SRC"
 fi
 
-if [ ! -f "$SRC/target/fapi-test-suite.jar" ]; then
+if [[ ! -f "$SRC/target/fapi-test-suite.jar" ]]; then
 	echo "Building the suite ($VERSION) with Maven..."
 	(cd "$SRC" && mvn -B -q package -DskipTests)
 fi

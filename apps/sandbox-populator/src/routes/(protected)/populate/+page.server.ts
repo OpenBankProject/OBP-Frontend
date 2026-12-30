@@ -882,14 +882,14 @@ export const actions: Actions = {
 						}
 
 						// Random transaction between accounts
-						const fromIdx = Math.floor(Math.random() * account_ids.length);
-						let toIdx = Math.floor(Math.random() * account_ids.length);
+						const fromIdx = Math.floor(Math.random() * account_ids.length); // NOSONAR: made-up sandbox data, not a secret
+						let toIdx = Math.floor(Math.random() * account_ids.length); // NOSONAR: made-up sandbox data, not a secret
 						while (toIdx === fromIdx) {
-							toIdx = Math.floor(Math.random() * account_ids.length);
+							toIdx = Math.floor(Math.random() * account_ids.length); // NOSONAR: made-up sandbox data, not a secret
 						}
 
 						try {
-							const amount = (Math.random() * 1000 + 100).toFixed(2);
+							const amount = (Math.random() * 1000 + 100).toFixed(2); // NOSONAR: made-up sandbox data, not a secret
 							const txn = await client.createHistoricalTransaction(bank_id, {
 								from_account_id: account_ids[fromIdx],
 								to_account_id: account_ids[toIdx],
@@ -1202,7 +1202,7 @@ export const actions: Actions = {
 
 			for (let i = 0; i < 10; i++) {
 				const counterparty = counterparties[i % counterparties.length];
-				const amount = (Math.random() * 50 + 5).toFixed(2); // Low value: 5-55
+				const amount = (Math.random() * 50 + 5).toFixed(2); // NOSONAR: made-up sandbox data, not a secret; low value, 5 to 55
 				const description = descriptions[i];
 
 				try {
@@ -1288,7 +1288,7 @@ export const actions: Actions = {
 
 			for (let i = 0; i < 10; i++) {
 				const toAccount = accounts[(i % (accounts.length - 1)) + 1]; // Skip first account
-				const amount = (Math.random() * 50 + 5).toFixed(2); // Low value: 5-55
+				const amount = (Math.random() * 50 + 5).toFixed(2); // NOSONAR: made-up sandbox data, not a secret; low value, 5 to 55
 				const description = descriptions[i];
 
 				try {

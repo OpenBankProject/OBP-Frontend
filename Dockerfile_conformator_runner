@@ -24,7 +24,8 @@ COPY apps/conformator/package*.json ./apps/conformator/
 COPY apps/conformator-runner/package*.json ./apps/conformator-runner/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci
+# Packages' own install scripts do not run: the build needs none of them.
+RUN npm ci --ignore-scripts
 
 COPY packages/shared/ ./packages/shared/
 COPY apps/conformator-runner/ ./apps/conformator-runner/

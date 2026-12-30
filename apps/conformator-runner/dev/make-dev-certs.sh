@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-if [ $# -ne 1 ] || ! [[ "$1" =~ ^[A-Za-z0-9_-]+$ ]]; then
+if [[ $# -ne 1 ]] || ! [[ "$1" =~ ^[A-Za-z0-9_-]+$ ]]; then
 	echo "Usage: $0 <SYSTEM_ID>   (letters, digits, - and _ only)" >&2
 	exit 1
 fi
@@ -35,7 +35,7 @@ CERTS=dev/certs
 CREDS="credentials/$SYSTEM_ID"
 mkdir -p "$CERTS" "$CREDS"
 
-if [ ! -f "$CERTS/ca.crt" ]; then
+if [[ ! -f "$CERTS/ca.crt" ]]; then
 	openssl req -x509 -newkey rsa:2048 -nodes -keyout "$CERTS/ca.key" -out "$CERTS/ca.crt" -days 365 -subj "/CN=Conformator dev CA" 2>/dev/null
 	printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\n' > "$CERTS/san.cnf"
 	openssl req -newkey rsa:2048 -nodes -keyout "$CERTS/server.key" -out "$CERTS/server.csr" -subj "/CN=localhost" 2>/dev/null

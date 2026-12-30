@@ -25,7 +25,7 @@ echo "================================="
 echo ""
 
 # Load environment variables if .env exists
-if [ -f ".env" ]; then
+if [[ -f ".env" ]]; then
     echo "📋 Loading environment variables from .env"
     source .env
 else
@@ -60,7 +60,7 @@ test_endpoint() {
         echo "   📊 Status: $response_code"
         echo "   📄 Content-Type: $content_type"
 
-        if [ "$response_code" = "200" ]; then
+        if [[ "$response_code" = "200" ]]; then
             return 0
         else
             echo "   ⚠️  Non-200 status code"
@@ -135,7 +135,7 @@ jwks_uri=$(test_json_endpoint "$OIDC_WELL_KNOWN_URL" "OIDC Well-known")
 echo ""
 
 # Test 4: JWKS endpoint if available
-if [ ! -z "$jwks_uri" ] && [ "$jwks_uri" != "not found" ] && [ "$jwks_uri" != "null" ]; then
+if [[ ! -z "$jwks_uri" ]] && [[ "$jwks_uri" != "not found" ]] && [[ "$jwks_uri" != "null" ]]; then
     echo "4️⃣  Testing JWKS Endpoint"
     echo "------------------------"
     test_json_endpoint "$jwks_uri" "JWKS"
@@ -151,7 +151,7 @@ echo "-------------------------"
 for url in "$OBP_BASE_URL" "$OIDC_WELL_KNOWN_URL" "$OIDC_ISSUER"; do
     # Extract hostname from URL
     hostname=$(echo "$url" | sed -E 's|^https?://([^/]+).*|\1|' | cut -d':' -f1)
-    if [ "$hostname" != "localhost" ] && [ "$hostname" != "127.0.0.1" ]; then
+    if [[ "$hostname" != "localhost" ]] && [[ "$hostname" != "127.0.0.1" ]]; then
         echo "🌐 Resolving: $hostname"
         if nslookup "$hostname" > /dev/null 2>&1; then
             echo "   ✅ DNS resolution successful"
@@ -174,7 +174,7 @@ for url in "$OBP_BASE_URL" "$OIDC_ISSUER"; do
     port=$(echo "$url" | sed -E 's|^https?://[^:]+:?([0-9]*)/.*|\1|')
 
     # Default ports
-    if [ -z "$port" ]; then
+    if [[ -z "$port" ]]; then
         if echo "$url" | grep -q "^https://"; then
             port=443
         else

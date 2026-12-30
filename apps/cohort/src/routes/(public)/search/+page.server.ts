@@ -80,6 +80,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		}))
 	];
 	const hits = search(items, q, { kind: (SEARCH_KINDS as readonly string[]).includes(kind) ? kind : undefined, stage: stage || undefined, sort });
-	const stages = [...new Set(items.map((i) => i.stage).filter((x): x is string => !!x))].sort();
+	const stages = [...new Set(items.map((i) => i.stage).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b));
 	return { q, kind, stage, sort, hits: hits.slice(0, 100), stages };
 };

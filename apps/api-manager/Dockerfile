@@ -16,8 +16,8 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
-RUN npm ci
+# Install exactly the locked versions, without running packages' own scripts
+RUN npm ci --ignore-scripts
 COPY . .
 
 # Accept build arguments for environment variables
@@ -48,4 +48,6 @@ EXPOSE 3003
 ENV NODE_ENV=production
 # No request body limit of the app's own (adapter-node's default is 512K): OBP-API limits file sizes
 ENV BODY_SIZE_LIMIT=Infinity
+# Switch to the unprivileged "node" account: the app writes no files here
+USER node
 CMD [ "node", "build" ]

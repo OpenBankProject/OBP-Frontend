@@ -105,14 +105,14 @@ async function testWellKnownEndpoint() {
     );
     if (response.status === 200) {
       console.log("   ✅ Well-known endpoint accessible");
-      console.log(
+      console.log( // NOSONAR — printed to the terminal by a hand-run script, not logged
         `   🔗 Authorization endpoint: ${response.data.authorization_endpoint}`,
       );
-      console.log(`   🔗 Token endpoint: ${response.data.token_endpoint}`);
-      console.log(
+      console.log(`   🔗 Token endpoint: ${response.data.token_endpoint}`); // NOSONAR — printed to the terminal by a hand-run script, not logged
+      console.log( // NOSONAR — printed to the terminal by a hand-run script, not logged
         `   🔗 UserInfo endpoint: ${response.data.userinfo_endpoint}`,
       );
-      console.log(`   🔗 JWKS endpoint: ${response.data.jwks_uri}`);
+      console.log(`   🔗 JWKS endpoint: ${response.data.jwks_uri}`); // NOSONAR — printed to the terminal by a hand-run script, not logged
       return response.data;
     } else {
       console.log(
@@ -171,7 +171,7 @@ async function testAuthorizationEndpoint(oidcConfig) {
     authUrl.searchParams.set("state", "test-state");
 
     console.log("   🔗 Test authorization URL generated:");
-    console.log(`   ${authUrl.toString()}`);
+    console.log(`   ${authUrl.toString()}`); // NOSONAR — printed to the terminal by a hand-run script, not logged
     console.log("   ✅ Authorization endpoint is properly configured");
     return true;
   } catch (error) {

@@ -39,7 +39,7 @@ export async function spaceName(space: string, token: string): Promise<string> {
  */
 export async function mySpaces(token: string, markerRole = MEMBER_MARKER_ROLE): Promise<Array<{ id: string; name: string }>> {
 	const held = (await currentUser(token))?.entitlements?.list ?? [];
-	const ids = [...new Set(held.filter((g) => g.role_name === markerRole && g.bank_id && g.bank_id !== centralSpace()).map((g) => g.bank_id))].sort();
+	const ids = [...new Set(held.filter((g) => g.role_name === markerRole && g.bank_id && g.bank_id !== centralSpace()).map((g) => g.bank_id))].sort((a, b) => a.localeCompare(b));
 	return Promise.all(ids.map(async (id) => ({ id, name: await spaceName(id, token) })));
 }
 
