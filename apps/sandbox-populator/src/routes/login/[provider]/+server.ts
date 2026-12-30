@@ -1,7 +1,8 @@
 import { createLogger } from '$lib/utils/logger';
 const logger = createLogger('ProviderLogin');
 import { generateState } from 'arctic';
-import { oauth2ProviderFactory } from '$lib/oauth/providerFactory';
+import { oauth2ProviderFactory } from '$lib/server/oauth';
+import { startAuthorization } from '@obp/shared/server/oauth';
 import type { RequestEvent } from '@sveltejs/kit';
 import { error } from '@sveltejs/kit';
 
@@ -47,15 +48,7 @@ export function GET(event: RequestEvent) {
 	}
 
 	try {
-		const url = oauthClient.createAuthorizationURL(auth_endpoint, encodedState, scopes);
-
-		event.cookies.set('obp_oauth_state', encodedState, {
-			httpOnly: true,
-			maxAge: 60 * 10,
-			secure: import.meta.env.PROD,
-			path: '/',
-			sameSite: 'lax'
-		});
+		const url = startAuthorization(event.cookies, 'obp_oauth_state', oauthClient, auth_endpoint, encodedState, scopes);
 
 		return new Response(null, {
 			status: 302,

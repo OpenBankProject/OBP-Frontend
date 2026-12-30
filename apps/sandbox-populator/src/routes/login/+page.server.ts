@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { oauth2ProviderManager } from '$lib/oauth/providerManager';
+import { oauth2ProviderManager } from '$lib/server/oauth';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const errorMessage = url.searchParams.get('error');
