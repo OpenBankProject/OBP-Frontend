@@ -7,9 +7,6 @@
 		"url": "https://www.openbankproject.com/"
 	},
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
 		"prepare": "(npm run i18n || echo 'Translations not compiled yet') && (svelte-kit sync || echo '')",
 		"i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

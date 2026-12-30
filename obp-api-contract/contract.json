@@ -9237,16 +9237,6 @@
    "note": "The response is returned as data and +page.svelte lists every key generically (Object.entries)."
   },
   {
-   "verb": "GET",
-   "path": "/obp/v5.1.0/root",
-   "source": "packages/shared/src/hooks.server.ts",
-   "needles": [
-    "`${publicEnv.PUBLIC_OBP_BASE_URL}/obp/v5.1.0/root`"
-   ],
-   "reads": [],
-   "note": "Health check: HealthCheckService GETs this URL and only looks at the status code."
-  },
-  {
    "verb": "POST",
    "path": "/obp/v6.0.0/banks/BANK_ID/chat-room-participants",
    "source": "packages/shared/src/lib/chat/paths.ts",
@@ -10203,32 +10193,6 @@
   },
   {
    "verb": "GET",
-   "path": "/obp/v6.0.0/banks",
-   "source": "packages/shared/src/routes/api/banks/+server.ts",
-   "needles": [
-    "`/obp/v6.0.0/banks`"
-   ],
-   "reads": [
-    "banks[].bank_id"
-   ],
-   "note": "Filters on bank_id and returns the banks to the browser as they are."
-  },
-  {
-   "verb": "GET",
-   "path": "/obp/v5.1.0/users/current",
-   "source": "packages/shared/src/routes/login/[provider]/callback/+server.ts",
-   "needles": [
-    "`${env.PUBLIC_OBP_BASE_URL}/obp/v5.1.0/users/current`"
-   ],
-   "reads": [
-    "user_id",
-    "email",
-    "username"
-   ],
-   "note": "A plain GET Request (the draft's DELETE was wrong); the user goes into the session, where user_id, email and username are read."
-  },
-  {
-   "verb": "GET",
    "path": "/obp/v5.1.0/users/current",
    "source": "apps/conformator/src/lib/server/users.ts",
    "needles": [
@@ -10639,9 +10603,9 @@
   {
    "verb": "GET",
    "path": "/obp/v5.1.0/well-known",
-   "source": "apps/sandbox-populator/src/lib/oauth/providerManager.ts",
+   "source": "apps/sandbox-populator/src/lib/server/oauth.ts",
    "needles": [
-    "'/obp/v5.1.0/well-known'"
+    "wellKnownEndpoint: '/obp/v5.1.0/well-known'"
    ],
    "reads": [
     "well_known_uris",
