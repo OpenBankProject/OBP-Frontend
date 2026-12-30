@@ -48,6 +48,29 @@ describe('safeReturnPath', () => {
 		expect(safeReturnPath('')).toBeNull();
 		expect(safeReturnPath(null)).toBeNull();
 	});
+
+	it('refuses the one-off steps of signing up, validating, resetting a password and accepting an invitation', () => {
+		// Logging in from the registration success page used to bring the visitor back to "Please check your email".
+		for (const path of [
+			'/register',
+			'/register/success',
+			'/user-validation?token=abc',
+			'/forgot-password',
+			'/reset-password',
+			'/reset-password/some-token',
+			'/user-invitation?id=1',
+			'/user-invitation-info',
+			'/user-invitation-warning'
+		]) {
+			expect(safeReturnPath(path), path).toBeNull();
+		}
+	});
+
+	it('keeps pages whose names only begin like a one-off step', () => {
+		expect(safeReturnPath('/consumers/register')).toBe('/consumers/register');
+		expect(safeReturnPath('/user-invitations')).toBe('/user-invitations');
+		expect(safeReturnPath('/registered-apps')).toBe('/registered-apps');
+	});
 });
 
 describe('loginUrlReturningTo', () => {
