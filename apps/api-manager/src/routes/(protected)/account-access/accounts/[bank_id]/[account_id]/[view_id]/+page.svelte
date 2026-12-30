@@ -185,7 +185,7 @@
       views.map(async (view) => {
         const vid = viewId_(view);
         const res = await trackedFetch(
-          `/proxy/obp/v6.0.0/banks/${encodeURIComponent(bankId)}/accounts/${encodeURIComponent(accountId)}/views/${encodeURIComponent(vid)}/users-with-access`
+          `/proxy/obp/v6.0.0/banks/${encodeURIComponent(bankId)}/users-with-account-access?account_id=${encodeURIComponent(accountId)}&view_id=${encodeURIComponent(vid)}`
         );
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));

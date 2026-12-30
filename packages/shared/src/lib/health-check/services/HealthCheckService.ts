@@ -156,9 +156,12 @@ export class HealthCheckService {
         } catch (error) {
             const responseTimeMs = performance.now() - startTime;
 
+            // an abort fails fetch with a DOMException, which is not always an instance of Error (jsdom)
             let errorMessage = 'Unknown error';
-            if (error instanceof Error) {
-                errorMessage = error.name === 'AbortError' ? 'Request timeout' : error.message;
+            if ((error as { name?: unknown })?.name === 'AbortError') {
+                errorMessage = 'Request timeout';
+            } else if (error instanceof Error) {
+                errorMessage = error.message;
             }
 
             const failMessage = `HealthCheckService for ${this.options.serviceName} failed: ${errorMessage} after ${responseTimeMs.toFixed(2)} ms`;
