@@ -18,6 +18,7 @@
 import { redirect } from '@sveltejs/kit';
 import { generateState } from 'arctic';
 import { createLogger } from '@obp/shared/utils';
+import { startAuthorization } from '@obp/shared/server/oauth';
 import { LOGIN_SCOPES, OAUTH_STATE_COOKIE, oauth2ProviderFactory } from '$lib/server/oauth';
 import { loginErrorUrl } from '$lib/server/loginErrors';
 import type { RequestHandler } from './$types';
@@ -35,13 +36,5 @@ export const GET: RequestHandler = async ({ params, cookies }) => {
 
 	// The provider travels in the state, so the single callback URL knows which client to use.
 	const state = `${generateState()}:${params.provider}`;
-	cookies.set(OAUTH_STATE_COOKIE, state, {
-		httpOnly: true,
-		maxAge: 60 * 10,
-		secure: import.meta.env.PROD,
-		path: '/',
-		sameSite: 'lax'
-	});
-
-	redirect(302, client.createAuthorizationURL(authEndpoint, state, LOGIN_SCOPES).toString());
+	redirect(302, startAuthorization(cookies, OAUTH_STATE_COOKIE, client, authEndpoint, state, LOGIN_SCOPES).toString());
 };

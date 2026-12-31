@@ -1,6 +1,7 @@
 import { createLogger } from '$lib/utils/logger';
+import { takeCodeVerifier } from '@obp/shared/server/oauth';
 const logger = createLogger('OBPLoginCallback');
-import { oauth2ProviderFactory } from '$lib/oauth/providerFactory';
+import { oauth2ProviderFactory } from '$lib/server/oauth';
 import type { OAuth2Tokens } from 'arctic';
 import type { RequestEvent } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
@@ -43,6 +44,8 @@ export async function GET(event: RequestEvent): Promise<Response> {
 	}
 
 	const storedState = event.cookies.get('obp_oauth_state');
+
+	const codeVerifier = takeCodeVerifier(event.cookies, 'obp_oauth_state');
 	const code = event.url.searchParams.get('code');
 	const recievedState = event.url.searchParams.get('state');
 
@@ -124,7 +127,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 
 	let tokens: OAuth2Tokens;
 	try {
-		tokens = await oauthClient.validateAuthorizationCode(token_endpoint, code, null);
+		tokens = await oauthClient.validateAuthorizationCode(token_endpoint, code, codeVerifier);
 	} catch (e: any) {
 		logger.error('Error validating authorization code:', e);
 

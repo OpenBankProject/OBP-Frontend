@@ -28,15 +28,36 @@ export const RETURN_TO_PARAM = 'return_to';
 const COOKIE = 'obp_return_to';
 
 /**
+ * One-off steps of signing up, validating an email address, resetting a password and accepting an invitation.
+ * Each is done once, so coming back to it after logging in only repeats a message that no longer applies, such
+ * as "Please check your email". Each entry also covers the pages below it, such as /register/success.
+ */
+const ONE_OFF_STEPS = [
+	'/register',
+	'/user-validation',
+	'/forgot-password',
+	'/reset-password',
+	'/user-invitation',
+	'/user-invitation-info',
+	'/user-invitation-warning'
+];
+
+/** Whether `pathname` is one of the one-off steps, or a page below one. */
+function isOneOffStep(pathname: string): boolean {
+	return ONE_OFF_STEPS.some((step) => pathname === step || pathname.startsWith(step + '/'));
+}
+
+/**
  * The path and query of `raw` if it is a path on this site worth returning to, else null. Whether it is on
- * this site at all is decided by the shared safeInternalPath; the home, login and logout pages are not
- * worth returning to.
+ * this site at all is decided by the shared safeInternalPath. The home, login and logout pages, and the
+ * one-off steps above, are not worth returning to.
  */
 export function safeReturnPath(raw: string | null | undefined): string | null {
 	const safe = safeInternalPath(raw);
 	if (!safe) return null;
 	const url = new URL(safe, 'http://internal.invalid'); // NOSONAR — a made-up base to parse the path, never contacted
 	if (url.pathname === '/' || url.pathname.startsWith('/login') || url.pathname.startsWith('/logout')) return null;
+	if (isOneOffStep(url.pathname)) return null;
 	return url.pathname + url.search;
 }
 

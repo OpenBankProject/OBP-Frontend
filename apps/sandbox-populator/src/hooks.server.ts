@@ -15,8 +15,7 @@ import { healthCheckRegistry, OIDCHealthCheckService } from '@obp/shared/health-
 import { RedisHealthCheckService } from '@obp/shared/server/health-check';
 import RedisStore from 'svelte-kit-connect-redis';
 
-import { oauth2ProviderManager } from '$lib/oauth/providerManager';
-import { SessionOAuthHelper } from '$lib/oauth/sessionHelper';
+import { oauth2ProviderManager, sessionOAuth } from '$lib/server/oauth';
 import { redisService } from '$lib/redis/services/RedisService';
 
 // Constants
@@ -88,20 +87,20 @@ function needsAuthorization(routeId: string): boolean {
 const checkSessionValidity: Handle = async ({ event, resolve }) => {
 	const session = event.locals.session;
 	if (session.data.user) {
-		const sessionOAuth = SessionOAuthHelper.getSessionOAuth(session);
-		if (!sessionOAuth) {
+		const sessionOAuthData = sessionOAuth.getSessionOAuth(session);
+		if (!sessionOAuthData) {
 			logger.warn('No valid OAuth data found in session. Destroying session.');
 			await session.destroy();
 			throw redirect(302, event.url.pathname);
 		}
 
-		const sessionExpired = await sessionOAuth.client.checkAccessTokenExpiration(
-			sessionOAuth.accessToken
+		const sessionExpired = await sessionOAuthData.client.checkAccessTokenExpiration(
+			sessionOAuthData.accessToken
 		);
 
 		if (sessionExpired) {
 			try {
-				await SessionOAuthHelper.refreshAccessToken(session);
+				await sessionOAuth.refreshAccessToken(session);
 				return await resolve(event);
 			} catch (error) {
 				logger.info(
