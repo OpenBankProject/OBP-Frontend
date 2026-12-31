@@ -44,11 +44,14 @@ export interface Users {
 }
 export interface Usage {
 	calls: number;
-	errors: number;
 	users: number;
 	apps: number;
 	consent_calls: number;
 	average_ms: number;
+}
+/** Read apart from Usage: OBP-API puts every call in order of duration to find the percentile, which is slow. */
+export interface ErrorsAndResponseTimes {
+	errors: number;
 	percentile_95_ms: number;
 }
 export interface Apps {
@@ -73,6 +76,7 @@ export interface Dashboard {
 	signIns: Panel<SignIns>;
 	users: Panel<Users>;
 	usage: Panel<Usage>;
+	errorsAndResponseTimes: Panel<ErrorsAndResponseTimes>;
 	apps: Panel<Apps>;
 	consents: Panel<Consents>;
 	busiestUsers: Panel<Ranked[]>;
@@ -129,12 +133,19 @@ export async function usageBetween(token: string, from: string, to: string): Pro
 	const [totals] = await obpRequests.get(`/obp/v6.0.0/management/aggregate-metrics?${metricsRange(from, to)}`, token);
 	return {
 		calls: totals?.count ?? 0,
-		errors: totals?.error_count ?? 0,
 		users: totals?.distinct_user_count ?? 0,
 		apps: totals?.distinct_consumer_count ?? 0,
 		consent_calls: totals?.consent_call_count ?? 0,
-		average_ms: Math.round(totals?.average_response_time ?? 0),
-		percentile_95_ms: Math.round(totals?.percentile_95_response_time ?? 0)
+		average_ms: Math.round(totals?.average_response_time ?? 0)
+	};
+}
+
+/** The API calls from `from` to `to` answered with an error, and the time 95 in every 100 were answered within. */
+export async function errorsAndResponseTimesBetween(token: string, from: string, to: string): Promise<ErrorsAndResponseTimes> {
+	const answer = await obpRequests.get(`/obp/v6.0.0/management/aggregate-metrics/errors-and-response-times?${metricsRange(from, to)}`, token);
+	return {
+		errors: answer?.error_count ?? 0,
+		percentile_95_ms: Math.round(answer?.percentile_95_response_time ?? 0)
 	};
 }
 
@@ -146,10 +157,11 @@ export async function dashboard(token: string, entitlements: Array<{ role_name: 
 	const { from, to } = lastDays();
 	const range = metricsRange(from, to);
 	const has = (role: string) => holds(entitlements, role);
-	const [signIns, users, usage, apps, consents, busiestUsers, busiestApps, busiestApis] = await Promise.all([
+	const [signIns, users, usage, errorsAndResponseTimes, apps, consents, busiestUsers, busiestApps, busiestApis] = await Promise.all([
 		panel(has(ROLE_SIGN_IN_COUNTS), () => signInsBetween(token, from, to)),
 		panel(has(ROLE_USER_COUNTS), () => usersBetween(token, from, to)),
 		panel(has(ROLE_AGGREGATE_METRICS), () => usageBetween(token, from, to)),
+		panel(has(ROLE_AGGREGATE_METRICS), () => errorsAndResponseTimesBetween(token, from, to)),
 		panel(has(ROLE_GET_CONSUMERS), async () => {
 			const answer = await obpRequests.get('/obp/v5.1.0/management/consumers', token);
 			// Only these fields are read: a Consumer's key is never shown
@@ -191,5 +203,5 @@ export async function dashboard(token: string, entitlements: Array<{ role_name: 
 			}));
 		})
 	]);
-	return { from, to, signIns, users, usage, apps, consents, busiestUsers, busiestApps, busiestApis };
+	return { from, to, signIns, users, usage, errorsAndResponseTimes, apps, consents, busiestUsers, busiestApps, busiestApis };
 }

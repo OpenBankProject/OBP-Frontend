@@ -75,15 +75,21 @@
 				{#if d.usage && 'data' in d.usage}
 					<dl class="mt-2 grid grid-cols-[1fr_max-content] gap-x-4 text-sm" data-testid="usage">
 						<dt>Calls</dt><dd class="text-end">{number(d.usage.data.calls)}</dd>
-						<dt>Answered with an error</dt><dd class="text-end">{number(d.usage.data.errors)}</dd>
 						<dt>People calling</dt><dd class="text-end">{number(d.usage.data.users)}</dd>
 						<dt>Apps calling</dt><dd class="text-end">{number(d.usage.data.apps)}</dd>
 						<dt>Calls under a consent</dt><dd class="text-end">{number(d.usage.data.consent_calls)}</dd>
 						<dt>Average answer time</dt><dd class="text-end">{number(d.usage.data.average_ms)} ms</dd>
-						<dt>95% answered within</dt><dd class="text-end">{number(d.usage.data.percentile_95_ms)} ms</dd>
 					</dl>
 				{:else if d.usage && 'problem' in d.usage}
 					<p class="mt-2 ui-tone-error rounded p-2 text-sm" role="alert">{d.usage.problem}</p>
+				{/if}
+				{#if d.errorsAndResponseTimes && 'data' in d.errorsAndResponseTimes}
+					<dl class="grid grid-cols-[1fr_max-content] gap-x-4 text-sm" data-testid="errors-and-response-times">
+						<dt>Answered with an error</dt><dd class="text-end">{number(d.errorsAndResponseTimes.data.errors)}</dd>
+						<dt>95% answered within</dt><dd class="text-end">{number(d.errorsAndResponseTimes.data.percentile_95_ms)} ms</dd>
+					</dl>
+				{:else if d.errorsAndResponseTimes && 'problem' in d.errorsAndResponseTimes}
+					<p class="mt-2 ui-tone-error rounded p-2 text-sm" role="alert">{d.errorsAndResponseTimes.problem}</p>
 				{/if}
 			</PageRoleCheck>
 		</div>
